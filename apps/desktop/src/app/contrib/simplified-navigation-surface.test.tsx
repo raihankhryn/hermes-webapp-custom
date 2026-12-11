@@ -121,3 +121,15 @@ it('shows sessions for a focused chat tile even with a global page in the worksp
   act(() => noteActiveTreeGroup('workspace-group'))
   expect($routeCollapsedPanes.get().has('sessions')).toBe(true)
 })
+
+it('keeps the browser unified column available on workspace pages', () => {
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  try {
+    mount('/capabilities')
+    expect($routeCollapsedPanes.get().has('sessions')).toBe(false)
+    expect(screen.getByText('More')).toBeTruthy()
+    expect(document.querySelector('[data-slot="global-nav"]')).toBeNull()
+  } finally {
+    delete document.documentElement.dataset.hermesDesktopHost
+  }
+})

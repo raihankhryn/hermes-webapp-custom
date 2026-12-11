@@ -10,7 +10,16 @@
 
 import { useStore } from '@nanostores/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { type ComponentProps, type CSSProperties, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef
+} from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
 import { formatRefValue } from '@/components/assistant-ui/directive-text'
@@ -31,6 +40,7 @@ import { emitGatewayEvent } from '@/contrib/events'
 import { getLatestSessionMessages } from '@/hermes'
 import { translateNow } from '@/i18n'
 import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { isMessagingSource } from '@/lib/session-source'
 import { activateWakeIndicator } from '@/lib/wake-indicator'
 import { playWakeSound } from '@/lib/wake-sound'
@@ -131,13 +141,7 @@ import { FileActionDialogs } from '../right-sidebar/file-actions'
 import { RemoteFolderPicker } from '../right-sidebar/files/remote-picker'
 import { resetProjectTreeState } from '../right-sidebar/files/use-project-tree'
 import { closeAllTerminals } from '../right-sidebar/terminal/terminals'
-import {
-  CRON_ROUTE,
-  routeSessionId,
-  sessionRoute,
-  SETTINGS_ROUTE,
-  syncWorkspaceRoute
-} from '../routes'
+import { CRON_ROUTE, routeSessionId, sessionRoute, SETTINGS_ROUTE, syncWorkspaceRoute } from '../routes'
 import { SessionImportView } from '../session-import'
 import { SessionPickerOverlay } from '../session-picker-overlay'
 import { SessionSwitcher } from '../session-switcher'
@@ -423,11 +427,9 @@ function openStoredSessionFromWiring(
   if (sessionId && hasExplicitOwner && !alreadyWarm && !alreadyOpen && sessionOwnerOpenable(sessionId, ownerRoute)) {
     void Promise.resolve()
       .then(() =>
-        getLatestSessionMessages(
-          sessionId,
-          transcriptRestScope(ownerRoute, listedRow, ambientResumeConnectionId()),
-          { handoff: 'seed' }
-        )
+        getLatestSessionMessages(sessionId, transcriptRestScope(ownerRoute, listedRow, ambientResumeConnectionId()), {
+          handoff: 'seed'
+        })
       )
       .catch(() => undefined)
   }
@@ -1146,7 +1148,10 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   // close GESTURE (⌘-click / middle-click) — the strip reads the closer, not
   // the `uncloseable` flag, so the pane stays undismissable either way.
   useEffect(() => {
-    registerPaneCloser('workspace', () => void closeWorkspaceTab((id, owner) => promoteSessionToMain(id, navigate, owner)))
+    registerPaneCloser(
+      'workspace',
+      () => void closeWorkspaceTab((id, owner) => promoteSessionToMain(id, navigate, owner))
+    )
 
     return () => registerPaneCloser('workspace')
   }, [navigate])
@@ -1254,14 +1259,21 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   // surface's own atom subscriptions. A wiring tick that doesn't touch a
   // node's keys leaves its element reference intact, so `WiredPane` (memoized)
   // bails on that pane subtree — panes render independently of one another.
+  const { statusbarNode, systemStatusNode, globalNavNode } = useStatusbarSurfaces(
+    actions,
+    agentsOpen,
+    chatOpen,
+    commandCenterOpen
+  )
+  const browser = isBrowserHostedDesktop()
   const sidebarNode = useMemo(
-    () => <SidebarSurface actions={actions} currentView={currentView} />,
-    [actions, currentView]
+    () => (
+      <SidebarSurface actions={actions} currentView={currentView} navigation={browser ? globalNavNode : undefined} />
+    ),
+    [actions, browser, currentView, globalNavNode]
   )
 
   const terminalNode = useMemo(() => <TerminalSurface />, [])
-
-  const { statusbarNode, systemStatusNode, globalNavNode } = useStatusbarSurfaces(actions, agentsOpen, chatOpen, commandCenterOpen)
 
   // The voice cap changes only on config load; the gateway instance + all
   // chat reactivity are subscribed inside ChatRoutesSurface / ChatView.
@@ -1272,14 +1284,22 @@ export function ContribWiring({ children }: { children: ReactNode }) {
 
   const api = useMemo<WiringApi>(
     () => ({
-      globalNav: globalNavNode,
+      globalNav: browser ? null : globalNavNode,
       chatRoutes: chatRoutesNode,
       sidebar: sidebarNode,
       statusbar: statusbarNode,
       terminal: terminalNode,
       terminalHost: <TerminalHostSurface onAddSelectionToChat={composer.addTerminalSelectionAttachment} />
     }),
-    [composer.addTerminalSelectionAttachment, globalNavNode, chatRoutesNode, sidebarNode, statusbarNode, terminalNode]
+    [
+      browser,
+      composer.addTerminalSelectionAttachment,
+      globalNavNode,
+      chatRoutesNode,
+      sidebarNode,
+      statusbarNode,
+      terminalNode
+    ]
   )
 
   // The REAL titlebar tool clusters (sidebar/flip toggles, haptics, keybinds,

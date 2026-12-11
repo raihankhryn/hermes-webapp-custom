@@ -207,6 +207,8 @@ const ChainToolFallback: FC<TimelineToolCallProps> = props => {
 // Match the compact terminal/log viewers rather than the full thread's slack.
 const PREVIEW_RELOCK_THRESHOLD_PX = 24
 
+const ASSISTANT_TEXT_BUBBLE_PROPS = { 'data-browser-assistant-bubble': '' } as ComponentProps<'div'>
+
 type TimelineTextPartProps = TextMessagePartProps & { completedAt?: number; timestamp?: number }
 
 const TimelineMarkdownText: FC<TimelineTextPartProps> = ({ completedAt, timestamp }) => {
@@ -224,7 +226,7 @@ const TimelineMarkdownText: FC<TimelineTextPartProps> = ({ completedAt, timestam
   return (
     <>
       <TimelineTimestamp className="mb-0.5 block" completedAt={completedAt} timestamp={timestamp} />
-      <MarkdownText />
+      <MarkdownText containerProps={ASSISTANT_TEXT_BUBBLE_PROPS} />
     </>
   )
 }

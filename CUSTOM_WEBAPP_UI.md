@@ -1,0 +1,74 @@
+# Custom Hermes Webapp UI
+
+This fork preserves the Hermes upstream source and adds an independently maintained, **browser-only** Webapp presentation on branch `custom/webapp-ui`. It is not an official Nous Research release.
+
+- Upstream: https://github.com/NousResearch/hermes-agent
+- Custom branch: https://github.com/raihankhryn/hermes-webapp-custom/tree/custom/webapp-ui
+- Verified starting revision: `1432f26bd6df5474ce36fb3c77acf4555de283c7`
+- `main` is the upstream baseline lane; custom work belongs on `custom/webapp-ui`.
+
+## Included changes
+
+- One sidebar: profile selector, collapsible project folders and their sessions.
+- A labelled **Chats tanpa project** section for unassigned sessions and drafts.
+- Secondary navigation in **More**, with Settings and notifications still available.
+- A labelled sun/moon theme switch above More; System remains in existing Settings.
+- Browser Dark uses a neutral palette: sidebar `#111111`, chat canvas `#000000`, composer and assistant bubbles `#1B1B1B`, user bubbles `#262626`, and a 1px `#3A3A3A` sidebar boundary.
+- Rounded user/right and assistant/left text bubbles, keeping Markdown, code, tables, message actions and separate error/tool/reasoning surfaces.
+- Consistent session tabs with a neutral active underline, ellipsis and stable hover geometry.
+
+Native Desktop keeps its existing navigation and visual treatment. This fork does not include provider credentials, private profiles, conversation databases, authentication tickets or the isolated development runtime.
+
+## Build from source
+
+Use the complete repository, not only `apps/desktop`. This revision declares Node 26 or newer in `package.json` and pins its tooling in `pm/lock.json`. Follow the repository's official activation/install workflow to obtain the correct pnpm version; do not substitute npm or an arbitrary pnpm version.
+
+```sh
+git clone --branch custom/webapp-ui https://github.com/raihankhryn/hermes-webapp-custom.git
+cd hermes-webapp-custom
+```
+
+After preparing the checkout environment with the upstream `activate` script (`activate.ps1` for PowerShell), install the locked JavaScript workspace dependencies and build:
+
+```sh
+pnpm install --frozen-lockfile
+node scripts/build/webapp.mjs --source . --out apps/desktop/dist-webapp
+```
+
+The resulting `apps/desktop/dist-webapp` is static browser content, **not a standalone backend or an Electron installer**. `node_modules` and a machine-specific Python environment are not portable distribution assets.
+
+## Serving the custom bundle
+
+Use a Hermes gateway compatible with the source revision above. The backend revision supports `HERMES_WEBAPP_DIST` as a packaged renderer override: set it in the **intended gateway process environment** to the absolute path of the custom `dist-webapp` directory, then use the official Webapp launcher.
+
+- Confirm which gateway/profile home and configuration the launcher resolves before enabling Webapp or restarting anything.
+- Keep private config, model credentials, session databases and project paths local to each destination machine.
+- `hermes webapp --skip-build` uses an already built bundle and the official sign-in handoff. A plain browser URL can still display a sign-in screen; HTTP 200 does not prove authentication.
+- Prefer loopback for a local installation. LAN/Internet serving requires a deliberate authentication, HTTPS and deployment plan.
+- Do not point an arbitrary newer/older Hermes backend at this bundle and assume API compatibility.
+
+Official installation/development guidance: https://hermesagent.com/docs/developer-guide/
+
+## Verification and limitations
+
+Development verification used the actual compiled Webapp with isolated state. Targeted component tests, production renderer builds, served JS/CSS byte checks, theme persistence, tab interactions, project/chat sections, bubble rendering and narrow viewport geometry were exercised. The last small footer correction also received its own focused test and compiled-browser pass.
+
+Browser bubble evidence used clearly labelled **synthetic stored messages**, not a model-generated response. That offline fixture could display `Resume failed: not_found` during a runtime resume attempt; its rendering is not proof of provider authentication or live model/agent execution. No credential or model setting was changed to suppress those failures.
+
+A complete monorepo typecheck was attempted during development but was blocked by missing dependency/type declarations in sibling bootstrap-installer and test workspaces. Vite build success and focused test success must not be described as a full typecheck pass. Installation and execution on a second machine have not yet been verified.
+
+Local verification scripts and launchers containing workstation paths, temporary runtime state, diagnostic output, login handoffs and seeded test databases are deliberately excluded from this branch.
+
+## Updating and rollback
+
+1. Fetch upstream changes into a separate integration branch.
+2. Reapply/merge the custom UI commits and resolve any conflicts.
+3. Install the revision's locked dependencies, run the relevant tests/typecheck and rebuild.
+4. Verify authentication, navigation, message rendering and served asset identity against the matching backend before switching a running deployment.
+5. Keep the previous verified bundle and gateway configuration so the renderer path can be restored without deleting user data.
+
+GitHub Actions are initially disabled on this fork to avoid automatically running the upstream workflow collection. No hosted CI success or ready-to-install binary release is claimed. Review workflows, permissions and resource usage before enabling them.
+
+## License
+
+Retain the upstream `LICENSE` and applicable third-party notices. The fork does not replace or relicense the upstream project.

@@ -4,6 +4,7 @@ import { useLocation } from 'react-router'
 
 import { $hiddenStripTabs, $hiddenTreePanes, setTreePaneHidden } from '@/components/pane-shell/tree/store'
 import { setPaneRouteCollapsed } from '@/components/pane-shell/tree/store-route-collapse'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { $focusedSessionIsTile } from '@/store/session-focus'
 import { usePortalShell } from '@/store/shell-variant'
 import { $signInFailed } from '@/store/visitor-access'
@@ -24,6 +25,7 @@ export function SimplifiedNavigationSurface(props: Props) {
 }
 
 function NavigationWithChatSidebar(props: Props) {
+  const browser = isBrowserHostedDesktop()
   const { pathname } = useLocation()
   const focusedChat = useStore($focusedSessionIsTile)
   const hiddenTabs = useStore($hiddenStripTabs)
@@ -55,9 +57,9 @@ function NavigationWithChatSidebar(props: Props) {
   // navigation where it sits, and a sidebar that came and went under a row's hover moved the page.
   useLayoutEffect(() => {
     const offChat = covering ? coveredPageLayout : pageLayout
-    setPaneRouteCollapsed('sessions', offChat || recoveryHoldsSidebar)
+    setPaneRouteCollapsed('sessions', !browser && (offChat || recoveryHoldsSidebar))
     setChatToolsOffRoute(offChat)
-  }, [covering, coveredPageLayout, pageLayout, recoveryHoldsSidebar])
+  }, [browser, covering, coveredPageLayout, pageLayout, recoveryHoldsSidebar])
   useLayoutEffect(() => {
     setTreePaneHidden('sessions', userHidden)
   }, [userHidden, hiddenPanes])
@@ -68,6 +70,15 @@ function NavigationWithChatSidebar(props: Props) {
     },
     []
   )
+
+  if (browser) {
+    return (
+      <>
+        <SimplifiedGlobalNav {...props} unified />
+        <ShellSheetController />
+      </>
+    )
+  }
 
   return (
     <div className="flex shrink-0" style={{ '--titlebar-height': `${titlebarHeight}px` } as CSSProperties}>

@@ -45,6 +45,16 @@
   --portal-raw-white: #f2f2f2;
   --portal-raw-pure-white: #fff;
   --portal-raw-black: #000;
+  /* Neutral browser-dark palette, sampled from the approved reference screenshot. */
+  --portal-raw-neutral-canvas: #000000;
+  --portal-raw-neutral-composer: #1b1b1b;
+  --portal-raw-neutral-selected: #1a1a1a;
+  --portal-raw-neutral-primary: #ededed;
+  --portal-raw-neutral-secondary: #bebebe;
+  --portal-raw-neutral-divider: #131313;
+  --portal-raw-neutral-stroke: #262626;
+  --portal-raw-neutral-sidebar: #111111;
+  --portal-raw-neutral-separator: #3a3a3a;
   /* The floating fill (menus, popovers, dialogs, drawers, toasts): solid in both modes, never
      see-through (LB-08; Figma 878:6044 #0D0D1E on dark, white on light). */
   --portal-raw-elevated-dark: #0d0d1e;

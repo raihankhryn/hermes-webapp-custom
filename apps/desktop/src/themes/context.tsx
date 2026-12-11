@@ -15,6 +15,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import { $registryVersion } from '@/contrib/registry'
 import { matchesQuery, useMediaQuery } from '@/hooks/use-media-query'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { persistString, persistStringRecord, storedString, storedStringRecord } from '@/lib/storage'
 import { recordFeatureUse } from '@/store/desktop-metrics'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
@@ -73,7 +74,9 @@ const normalizeSkin = (name: string | null, portalShell = $portalShell.get()): s
     : defaultSkinName(portalShell)
 
 /**
- * A stored mode, or `system` when there isn't one.
+ * A stored mode, or `system` when there isn't one on native Desktop.
+ * Browser-hosted windows start dark only until a mode has been chosen; this
+ * fallback is not persisted and never replaces a saved Light/System choice.
  *
  * A fresh profile follows the OS. Defaulting to `light` meant someone whose
  * desktop is dark got a white window on first launch and had to go find the
@@ -81,7 +84,9 @@ const normalizeSkin = (name: string | null, portalShell = $portalShell.get()): s
  * much heavier tint, tuned for a bright desktop they don't have.
  */
 const normalizeMode = (value: string | null): ThemeMode =>
-  value === 'light' || value === 'dark' || value === 'system' ? value : 'system'
+  value === 'light' || value === 'dark' || value === 'system'
+    ? value
+    : value === null && isBrowserHostedDesktop() ? 'dark' : 'system'
 
 // ─── Per-profile appearance persistence ─────────────────────────────────────
 // Skin and mode are each stored per profile. "default" isn't a real profile —

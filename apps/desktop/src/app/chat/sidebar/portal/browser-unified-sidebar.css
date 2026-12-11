@@ -1,0 +1,57 @@
+/* Browser composition only; native Desktop retains its rail and agent cards. */
+.browser-unified-nav {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
+  padding: 0.5rem var(--portal-sidebar-gutter);
+  color: var(--ui-text-primary);
+}
+.browser-unified-nav summary {
+  list-style: none;
+}
+.browser-unified-nav summary::-webkit-details-marker {
+  display: none;
+}
+.browser-unified-destinations {
+  padding-inline-start: 0.5rem;
+}
+.browser-unified-utilities {
+  display: flex;
+  flex-direction: column;
+}
+.browser-sidebar-profile {
+  flex-shrink: 0;
+  padding-top: 1rem;
+}
+.browser-sidebar-profile > div,
+.browser-sidebar-profile button {
+  width: 100%;
+  min-width: 0;
+}
+.browser-sidebar-profile + .portal-sidebar-head {
+  padding-top: 0;
+}
+.portal-sidebar .browser-project-list {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.portal-sidebar .browser-project-list .portal-section-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  mask-image: none;
+  scrollbar-width: thin;
+}
+/* The separator is a real 1px boundary, independent of the scroll thumb. */
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar {
+  border-inline-end: 1px solid var(--portal-stroke-edge);
+}
+
+.browser-project-list .portal-agent-sessions {
+  padding-block: 0;
+}
+.browser-project-list .portal-project-group .portal-session-row {
+  padding-inline-start: 2rem;
+}

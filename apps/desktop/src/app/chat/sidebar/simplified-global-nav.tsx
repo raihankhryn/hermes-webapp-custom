@@ -15,6 +15,7 @@ import { useLocation } from 'react-router'
 
 import catalogWingRetro from '@/assets/catalog-wing-retro.svg'
 import figmaRobot from '@/assets/figma-rail-robot.svg'
+import { BrowserThemeControl } from '@/components/browser-theme-control'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -82,6 +83,8 @@ import { useSimplifiedPluginPages } from './use-simplified-plugin-pages'
 interface SimplifiedGlobalNavProps {
   onNavigate: (item: SidebarNavItem) => void
   footer?: ReactNode
+  /** Browser sidebar footer: destinations share the conversation column. */
+  unified?: boolean
 }
 
 /** Only Chats keeps a list panel beside the stage (HADESK-265 §6). */
@@ -509,7 +512,9 @@ function useGlobalNavResize() {
       }
 
       if (
-        document.querySelector('[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [aria-modal="true"]') !== null
+        document.querySelector(
+          '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [aria-modal="true"]'
+        ) !== null
       ) {
         return
       }
@@ -784,7 +789,7 @@ function useGlobalNavResize() {
 /** The redesign's global nav sidebar (HADESK-265 / Figma 2660:22050, HADESK-326): a 200px default
  *  labelled sidebar that resizes 200–240px and collapses to an 80px icon strip, one row tree at
  *  every width so the glyphs and their labels interpolate instead of swapping. */
-export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavProps) {
+export function SimplifiedGlobalNav({ onNavigate, footer, unified = false }: SimplifiedGlobalNavProps) {
   const { t } = useI18n()
   const { pathname, search } = useLocation()
   const focusedSessionIsTile = useStore($focusedSessionIsTile)
@@ -958,7 +963,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       active={item.active}
       alert={item.area === 'cron' ? routinesAlert : undefined}
       area={item.area}
-      collapsed={collapsed}
+      collapsed={unified ? false : collapsed}
       key={item.id}
       label={item.label}
       metric={item.metric}
@@ -973,6 +978,28 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       <item.icon />
     </RailButton>
   )
+
+  if (unified) {
+    return (
+      <nav aria-label={t.updates.appName} className="browser-unified-nav" style={navProgressStyle(200, 'expanding')}>
+        <BrowserThemeControl />
+        <details>
+          <summary className="portal-nav-row">
+            <Codicon aria-hidden name="ellipsis" />
+            <span>More</span>
+          </summary>
+          <div className="browser-unified-destinations">
+            {items.filter(item => item.id !== 'chat').map(renderRailItem)}
+          </div>
+        </details>
+        <div className="browser-unified-utilities">
+          <PortalSettingsMenu active={view === 'settings'} />
+          {footer}
+          <PortalUpdateRow />
+        </div>
+      </nav>
+    )
+  }
 
   return (
     <nav
@@ -1007,10 +1034,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
         </Tip>
       </div>
       <div
-        className={cn(
-          'portal-rail-group',
-          pluginItems.length > 0 ? 'shrink-0' : 'min-h-0 flex-1 overflow-y-auto'
-        )}
+        className={cn('portal-rail-group', pluginItems.length > 0 ? 'shrink-0' : 'min-h-0 flex-1 overflow-y-auto')}
         data-slot="rail-core"
       >
         {primaryItems.map(renderRailItem)}
@@ -1043,7 +1067,10 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
           aria-orientation="vertical"
           aria-valuemax={GLOBAL_NAV_MAX_WIDTH}
           aria-valuemin={GLOBAL_NAV_COLLAPSED_WIDTH}
-          aria-valuenow={Math.min(GLOBAL_NAV_MAX_WIDTH, Math.max(GLOBAL_NAV_COLLAPSED_WIDTH, Math.round(effectiveWidth)))}
+          aria-valuenow={Math.min(
+            GLOBAL_NAV_MAX_WIDTH,
+            Math.max(GLOBAL_NAV_COLLAPSED_WIDTH, Math.round(effectiveWidth))
+          )}
           aria-valuetext={ariaValueText}
           className="portal-nav-resize-handle"
           data-slot="global-nav-resize-handle"

@@ -59,7 +59,6 @@ import { setStatusbarItemGroup, useStatusbarContributions } from './panes'
 import { useStatusRequester } from './status-requester'
 import type { SidebarActions, WiringActions } from './types'
 
-
 export function LegacySessionRedirect() {
   const { sessionId } = useParams()
 
@@ -117,15 +116,16 @@ function ConnectionsWorkspacePage({ setStatusbarItemGroup }: { setStatusbarItemG
 }
 export const SidebarSurface = memo(function SidebarSurface({
   actions,
-  currentView
+  currentView,
+  navigation
 }: {
+  navigation?: ReactNode
   actions: SidebarActions
   currentView: ComponentProps<typeof ChatSidebar>['currentView']
 }) {
   const latestActions = useMemo(() => latestSidebarActions(actions), [actions])
 
   const portal = usePortalShell()
-  const Sidebar = portal ? PortalSidebar : ChatSidebar
   // Under a route overlay the redesign's sidebar is covered, and beside a page it is collapsed, but
   // never gone (route-cover.tsx, NavigationWithChatSidebar): it keeps the view it was showing, so moving
   // between pages and overlays never re-renders it.
@@ -137,7 +137,11 @@ export const SidebarSurface = memo(function SidebarSurface({
     setShownView(currentView)
   }
 
-  return <Sidebar currentView={covered ? shownView : currentView} {...latestActions} />
+  return portal ? (
+    <PortalSidebar currentView={covered ? shownView : currentView} {...latestActions} navigation={navigation} />
+  ) : (
+    <ChatSidebar currentView={currentView} {...latestActions} />
+  )
 })
 
 export const TerminalSurface = memo(function TerminalSurface() {

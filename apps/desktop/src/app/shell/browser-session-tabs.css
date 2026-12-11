@@ -1,0 +1,79 @@
+/* Browser-only chat tabs. Keep native Desktop and tool/preview strips unchanged. */
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] {
+  --pane-tab-strip-bg: transparent;
+  --pane-tab-active-bg: var(--portal-nav-fill-selected);
+  gap: 0.375rem;
+  padding-inline: 0.375rem;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tablist'] {
+  gap: 0.375rem;
+  align-items: center;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab']:not([data-vertical]) {
+  flex: 0 1 12rem;
+  min-inline-size: 8rem;
+  max-inline-size: 14rem;
+  block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--portal-radius-surface);
+  background-color: transparent;
+  color: var(--portal-text-secondary);
+  box-shadow: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab']::before {
+  content: none;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab']:hover {
+  background-color: var(--portal-nav-fill-hover);
+  color: var(--portal-text-primary);
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab'][data-active='true'] {
+  background-color: var(--portal-nav-fill-selected);
+  color: var(--portal-text-primary);
+  box-shadow: inset 0 -2px 0 var(--portal-text-brand);
+}
+
+/* Reserve the close lane at rest: hovering never moves or fades the title. */
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab'][data-closeable] > .pane-tab-content {
+  padding-inline-end: 1.5rem;
+  mask-image: none;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab'] [data-slot='pane-tab-label'] > span {
+  mask-image: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab'][data-closeable]:is([data-active='true'], :hover, :focus-within) [data-slot='pane-tab-close'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-session-tab-title {
+  block-size: 2.25rem;
+  border-radius: var(--portal-radius-surface);
+  background-color: var(--portal-nav-fill-selected);
+  color: var(--portal-text-primary);
+  box-shadow: inset 0 -2px 0 var(--portal-text-brand);
+}
+
+@media (pointer: coarse) {
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab']:not([data-vertical]) {
+    block-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab'] {
+    transition: none;
+  }
+}

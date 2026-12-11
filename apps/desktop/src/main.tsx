@@ -2,6 +2,8 @@
 import './styles.css'
 // The redesign's tokens: after styles.css, whose `:root.dark` rules they tie on specificity.
 import './app/redesign/tokens/index.css'
+import './app/shell/browser-session-tabs.css'
+import './components/assistant-ui/thread/browser-message-bubbles.css'
 // Install the loopback browser host before any store/App modules evaluate.
 // Electron preload remains authoritative when its bridge already exists.
 import './lib/browser-desktop-bridge-install'

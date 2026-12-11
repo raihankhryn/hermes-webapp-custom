@@ -1,0 +1,43 @@
+/* Browser-only: native Desktop keeps its existing transcript layout.
+   Paint the text part, never the assistant root containing tools/errors. */
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] {
+  width: fit-content;
+  max-width: min(100%, 42rem);
+  min-width: 0;
+  align-self: flex-end;
+}
+
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message,
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-browser-assistant-bubble] {
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: 1.25rem;
+  padding: 0.75rem 1rem;
+  color: var(--browser-bubble-ink, var(--portal-text-primary));
+  overflow-wrap: anywhere;
+}
+
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message {
+  background-color: var(--browser-user-bubble-fill, var(--portal-surface-selected));
+}
+
+/* Keep the existing corner pin clear without moving message actions. */
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message:has(~ [data-slot='aui_user-prompt-pin']) {
+  padding-inline-end: 2rem;
+}
+
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-browser-assistant-bubble] {
+  width: fit-content;
+  max-width: min(100%, 48rem);
+  margin-left: 0;
+  margin-right: auto;
+  background-color: var(--browser-assistant-bubble-fill, var(--portal-surface-elevated));
+}
+
+/* Wide fenced code and resizable tables scroll inside the padded text part,
+   rather than widening the turn or losing columns at its rounded edge. */
+:root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-browser-assistant-bubble] :is(.aui-md-table, pre) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}

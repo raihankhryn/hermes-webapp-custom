@@ -1,0 +1,113 @@
+/* Approved neutral palette: browser-hosted Portal Dark only. Never repoint
+   theme seeds or saved skin/accent preferences; Light and native keep their roles. */
+:root.dark[data-shell='portal'][data-hermes-desktop-host='browser'] {
+  --ui-base: var(--portal-raw-neutral-primary);
+  --ui-accent: var(--portal-raw-neutral-primary);
+  --dt-primary: var(--portal-raw-neutral-primary);
+  --dt-midground: var(--portal-raw-neutral-primary);
+  --ui-bg-chrome: var(--portal-raw-neutral-canvas);
+  --background: var(--portal-raw-neutral-canvas);
+  --foreground: var(--portal-raw-neutral-primary);
+  --portal-surface-tint: var(--portal-raw-neutral-canvas);
+  --portal-artwork-ground-vanilla: var(--portal-raw-neutral-canvas);
+  --portal-artwork-ground-wing: var(--portal-raw-neutral-canvas);
+  --portal-artwork-ground-photo: var(--portal-raw-neutral-canvas);
+  --portal-artwork-ground-karborn: var(--portal-raw-neutral-canvas);
+  --portal-surface-canvas: var(--portal-raw-neutral-canvas);
+  --portal-surface-stage: var(--portal-raw-neutral-canvas);
+  --portal-surface-stage-veil: var(--portal-raw-neutral-canvas);
+  --portal-surface-stage-veil-conversation: var(--portal-raw-neutral-canvas);
+  --portal-sidebar-background: var(--portal-raw-neutral-sidebar);
+  --portal-sidebar-panel-background: var(--portal-raw-neutral-sidebar);
+  --portal-page-background: var(--portal-raw-neutral-canvas);
+  --portal-page-sidebar-background: var(--portal-raw-neutral-canvas);
+  --portal-surface-collection: var(--portal-raw-neutral-selected);
+  --portal-surface-card: var(--portal-raw-neutral-selected);
+  --portal-settings-card: var(--portal-raw-neutral-selected);
+  --portal-welcome-card: var(--portal-raw-neutral-selected);
+  --portal-surface-elevated: var(--portal-raw-neutral-composer);
+  --portal-surface-floating: var(--portal-raw-neutral-composer);
+  --portal-composer-fill: var(--portal-raw-neutral-composer);
+  --browser-user-bubble-fill: var(--portal-raw-neutral-stroke);
+  --browser-assistant-bubble-fill: var(--portal-raw-neutral-composer);
+  --browser-bubble-ink: var(--portal-raw-neutral-primary);
+  --portal-composer-prompt-ink: var(--portal-raw-neutral-secondary);
+  --portal-composer-cta-fill: var(--portal-raw-neutral-primary);
+  --portal-composer-cta-ink: var(--portal-raw-neutral-canvas);
+
+  --portal-text-primary: var(--portal-raw-neutral-primary);
+  --portal-text-secondary: var(--portal-raw-neutral-secondary);
+  --portal-text-tertiary: var(--portal-raw-neutral-secondary);
+  --portal-text-quaternary: var(--portal-raw-neutral-secondary);
+  --portal-text-chrome: var(--portal-raw-neutral-secondary);
+  --portal-loading-subtitle: var(--portal-raw-neutral-secondary);
+  --portal-text-brand: var(--portal-raw-neutral-primary);
+  --portal-surface-brand: var(--portal-raw-neutral-primary);
+  --portal-text-on-brand: var(--portal-raw-neutral-canvas);
+  --portal-surface-brand-selected: var(--portal-raw-neutral-selected);
+  --portal-surface-brand-card: var(--portal-raw-neutral-selected);
+  --portal-surface-control-toggled: var(--portal-raw-neutral-selected);
+  --portal-focus-ring-color: var(--portal-raw-neutral-primary);
+  --portal-nav-brand-ink: var(--portal-raw-neutral-primary);
+  --portal-nav-ink: var(--portal-raw-neutral-secondary);
+  --portal-nav-ink-active: var(--portal-raw-neutral-primary);
+  --portal-nav-fill-hover: var(--portal-raw-neutral-selected);
+  --portal-nav-fill-selected: var(--portal-raw-neutral-selected);
+  --portal-rail-fill-hover: var(--portal-raw-neutral-selected);
+  --portal-rail-fill-selected: var(--portal-raw-neutral-selected);
+  --portal-surface-selected: var(--portal-raw-neutral-selected);
+  --portal-surface-row-hover: var(--portal-raw-neutral-selected);
+  --portal-surface-chrome: var(--portal-raw-neutral-selected);
+  --portal-surface-chrome-hover: var(--portal-raw-neutral-stroke);
+  --portal-surface-chrome-pressed: var(--portal-raw-neutral-stroke);
+  --portal-surface-control: var(--portal-raw-neutral-selected);
+  --portal-surface-control-hover: var(--portal-raw-neutral-stroke);
+  --portal-surface-control-pressed: var(--portal-raw-neutral-stroke);
+  --portal-surface-floating-hover: var(--portal-raw-neutral-stroke);
+  --portal-surface-field: var(--portal-raw-neutral-selected);
+  --portal-surface-select: var(--portal-raw-neutral-selected);
+  --portal-sidebar-action: var(--portal-raw-neutral-selected);
+  --portal-sidebar-hover: var(--portal-raw-neutral-selected);
+  --portal-sidebar-row-selected: var(--portal-raw-neutral-selected);
+  --portal-sidebar-row-hover-rule: var(--portal-raw-neutral-stroke);
+  --portal-panel-action: var(--portal-raw-neutral-selected);
+  --portal-panel-action-hover: var(--portal-raw-neutral-stroke);
+  --portal-sidebar-agent-fill: var(--portal-raw-neutral-selected);
+  --portal-sidebar-agent-fill-open: var(--portal-raw-neutral-stroke);
+  --portal-sidebar-agent-texture-opacity: 0;
+
+  --portal-stroke-edge: var(--portal-raw-neutral-separator);
+  --portal-stroke-hairline: var(--portal-raw-neutral-divider);
+  --portal-stroke-divider: var(--portal-raw-neutral-divider);
+  --portal-stroke-control: var(--portal-raw-neutral-stroke);
+  --portal-stroke-field: var(--portal-raw-neutral-stroke);
+  --portal-stroke-strong: var(--portal-raw-neutral-stroke);
+  --portal-stroke-selected: var(--portal-raw-neutral-stroke);
+  --portal-stroke-floating: var(--portal-raw-neutral-stroke);
+  --portal-stroke-floating-menu: var(--portal-raw-neutral-stroke);
+
+  /* Suppress the coloured artwork/grain without changing the user's saved art
+     choice. Switching to Light restores the existing artwork automatically. */
+  --artwork-paint: linear-gradient(var(--portal-raw-neutral-canvas), var(--portal-raw-neutral-canvas));
+  --artwork-panel-noise: linear-gradient(transparent);
+  --artwork-stage-noise: linear-gradient(transparent);
+}
+
+/* Shared primitives read these inline theme aliases. Override one level below
+   the root so native appearance preferences remain authoritative outside this gate. */
+:root.dark[data-shell='portal'][data-hermes-desktop-host='browser'] body {
+  --dt-primary-foreground: var(--portal-raw-neutral-canvas);
+  --dt-primary-solid: var(--portal-raw-neutral-primary);
+  --dt-primary-solid-foreground: var(--portal-raw-neutral-canvas);
+  --dt-ring: var(--portal-raw-neutral-primary);
+}
+
+/* Neutralize only the decorative composer spectrum, not semantic status colours. */
+:root.dark[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-composer-edge {
+  background: var(--portal-raw-neutral-stroke);
+}
+
+:root.dark[data-shell='portal'][data-hermes-desktop-host='browser'] ::selection {
+  background: var(--portal-raw-neutral-stroke);
+  color: var(--portal-raw-neutral-primary);
+}
