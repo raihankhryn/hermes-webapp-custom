@@ -2,7 +2,11 @@
    Only the lone title needs alignment: it replaces the strip in the titlebar.
    Keep native Desktop unchanged. */
 /* Browser chat tabs use content width like tool tabs, not the titlebar's fixed basis. */
-:root[data-shell='portal'][data-hermes-desktop-host='browser'] [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:']) > [data-panel-header] [data-zone-tabstrip] [role='tab']:not([data-vertical]) {
+:root[data-shell='portal'][data-hermes-desktop-host='browser']
+  [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:'])
+  > [data-panel-header]
+  [data-zone-tabstrip]
+  [role='tab']:not([data-vertical]) {
   flex: 0 0 auto;
 }
 
@@ -15,4 +19,57 @@
   box-shadow: none;
   font-weight: var(--portal-weight-medium);
   line-height: 2rem;
+}
+
+/* Phone chrome: menu, profile, then a shrinking chat picker. */
+@media (max-width: 639.98px) {
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-chat-bar-leading {
+    gap: 0.375rem;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] .browser-mobile-profile {
+    display: flex;
+    min-inline-size: 0;
+    max-inline-size: 7rem;
+    align-items: center;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    .browser-mobile-profile
+    [data-slot='profile-switcher'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    .browser-mobile-profile
+    [data-slot='profile-switcher']
+    > button {
+    block-size: 2.75rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--portal-stroke-edge);
+    border-radius: var(--portal-radius-control);
+    background-color: var(--portal-surface-chrome);
+    font-size: var(--portal-type-ui-size);
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-tree-group]:is([data-zone-pane='workspace'], [data-zone-pane^='session-tile:'])
+    [data-slot='compact-tab-count'] {
+    display: inline-flex;
+    flex: none;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 0.25rem;
+    border-radius: var(--portal-radius-control);
+    background-color: var(--portal-nav-fill-selected);
+    color: var(--portal-text-primary);
+    font-size: var(--portal-type-meta-size);
+    font-weight: var(--portal-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
 }

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
+import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 
 import { hudTargetSessionId } from '@/app/hud/handoff'
 import { $workspaceIsPage, appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
@@ -281,8 +282,13 @@ function PortalSimpleFloatingToggle({ groupId, paneId }: { groupId: string; pane
 export function PortalConversationHeader({ paneId }: { paneId: string }) {
   const { pathname } = useLocation()
   const page = useStore($workspaceIsPage)
+  const compact = useStore($widthClass) === 'compact'
 
-  if (isOverlayView(appViewForPath(pathname)) || (paneId === 'workspace' && page)) {
+  if (
+    (compact && isBrowserHostedDesktop()) ||
+    isOverlayView(appViewForPath(pathname)) ||
+    (paneId === 'workspace' && page)
+  ) {
     return null
   }
 
@@ -326,6 +332,11 @@ function PortalCompactNavToggle({ paneId }: { paneId: string }) {
           <TitlebarIcon name="menu" />
         </Button>
       </Tip>
+      {isBrowserHostedDesktop() && (
+        <div className="browser-mobile-profile">
+          <ProfileSwitcher />
+        </div>
+      )}
     </div>
   )
 }

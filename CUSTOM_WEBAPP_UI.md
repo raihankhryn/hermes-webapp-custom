@@ -18,6 +18,7 @@ This fork preserves the Hermes upstream source and adds an independently maintai
 - Chat/session tabs use the same shared `PaneTab` style as Overview and Browser: content-sized width, 32px desktop height, small control corners and no active underline. The lone title uses matching active tokens.
 - Plain browser sidebar selection retains previously opened chats as tabs. New chat preserves an occupied main conversation. Desktop strips and mobile pickers share the same open-chat state; reselecting the main chat retains explicit resume/retry behavior.
 - The compact browser drawer starts at the viewport edge, without the hidden native rail offset. Settings remains in the sidebar, not the desktop/mobile topbar or its View menu.
+- The compact browser chat header orders sidebar burger, profile switcher, then the chat picker. Its count uses a centered compact badge. Right-panel and View controls are omitted only from this mobile header; desktop chrome stays unchanged.
 
 Local tab-style verification: `scripts/check-tab-style.mjs` runs Chromium against `tab-style-fixture.html` served by Vite on loopback port 5174. The fixture uses real PaneTab components and production source styles, without a gateway, credentials or account data. Set `CHROMIUM_PATH` to the supported Chromium executable. Building this change does not deploy it; rollout and exact-target verification must be completed separately.
 

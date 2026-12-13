@@ -93,7 +93,17 @@ it.each(['wide', 'compact'] as const)('omits Settings from the WebApp topbar Vie
   $widthClass.set(width)
   $narrowViewport.set(width === 'compact')
   try {
-    renderZone()
+    const { container } = renderZone()
+    if (width === 'compact') {
+      expect(screen.queryByRole('button', { name: en.keybinds.categories.view })).toBeNull()
+      expect(container.querySelector('[data-slot="portal-side-panel-toggle"]')).toBeNull()
+      const leading = container.querySelector('[data-slot="portal-chat-bar-leading"]')!
+      const burger = leading.querySelector('[data-slot="portal-compact-nav-toggle"]')!
+      const profile = leading.querySelector('[data-slot="profile-switcher"]')!
+      expect(profile).not.toBeNull()
+      expect(burger.compareDocumentPosition(profile) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+      return
+    }
     fireEvent.pointerDown(screen.getByRole('button', { name: en.keybinds.categories.view }), {
       button: 0,
       ctrlKey: false,
