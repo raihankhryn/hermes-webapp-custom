@@ -3,7 +3,9 @@ import { once } from 'node:events'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+
 import { expect, test } from '@playwright/test'
+
 import { composer, coreAppEnv, REPO_ROOT, webappLaunchLink, withWebapp } from './harness'
 
 // Real compiled browser -> authenticated local transport -> native registry -> filesystem.
@@ -25,7 +27,9 @@ test('custom WebApp creates a name-only project with a durable server-owned prim
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
     try {
       await expect.poll(() => {
-        if (gateway.exitCode !== null) return `exited:${gateway.exitCode}`
+        if (gateway.exitCode !== null) {
+          return `exited:${gateway.exitCode}`
+        }
         const probe = spawnSync(python, ['-c', 'import os; from hermes_cli.gateway_runtime import discover_gateway_endpoint; print(discover_gateway_endpoint(os.environ["HERMES_HOME"]).state)'], { cwd: REPO_ROOT, env, encoding: 'utf8' })
         return probe.stdout.trim()
       }, { timeout: 30_000, intervals: [1000] }).toBe('ready')
@@ -34,6 +38,35 @@ test('custom WebApp creates a name-only project with a durable server-owned prim
       await page.goto(webappLaunchLink(sandbox))
       await expect(composer(page)).toBeVisible({ timeout: 120_000 })
       const sidebar = page.locator('.portal-sidebar')
+      const verifyHierarchy = async () => {
+        const projectAction = sidebar.getByRole('button', { name: 'New project', exact: true })
+        const chatAction = sidebar.getByRole('button', { name: 'New chat', exact: true })
+        await expect(projectAction).toHaveCount(1)
+        await expect(projectAction).toBeVisible()
+        await expect(chatAction).toBeVisible()
+        // A mounted underlying sidebar is not proof that the startup overlay is gone.
+        await projectAction.click({ trial: true })
+        await page.mouse.move(0, 0)
+        const projectBox = await projectAction.boundingBox()
+        const chatBox = await chatAction.boundingBox()
+        expect(projectBox!.y + projectBox!.height).toBeLessThanOrEqual(chatBox!.y + 1)
+        const appearance = await projectAction.evaluate(button => {
+          const chat = document.querySelector('.portal-new-session-main')!
+          const primary = getComputedStyle(button)
+          return {
+            projectBeforeChat: !!(button.compareDocumentPosition(chat) & Node.DOCUMENT_POSITION_FOLLOWING),
+            projectBackground: primary.backgroundColor,
+            chatBackground: getComputedStyle(chat.parentElement!).backgroundColor,
+            projectWeight: Number(primary.fontWeight),
+            chatWeight: Number(getComputedStyle(chat).fontWeight)
+          }
+        })
+        expect(appearance.projectBeforeChat).toBe(true)
+        expect(appearance.projectBackground).not.toBe(appearance.chatBackground)
+        expect(appearance.projectWeight).toBeGreaterThan(appearance.chatWeight)
+      }
+      await verifyHierarchy()
+      await page.screenshot({ path: test.info().outputPath('desktop-project-first-sidebar.png') })
       await sidebar.getByRole('button', { name: 'New project', exact: true }).click()
       const dialog = page.locator('[data-slot="portal-create-project-dialog"]')
       await expect(dialog).toBeVisible()
@@ -56,6 +89,8 @@ test('custom WebApp creates a name-only project with a durable server-owned prim
       await expect(sidebar.locator('[data-slot="portal-project-item"]').filter({ hasText: 'Workspace Alpha' })).toBeVisible({ timeout: 60_000 })
       await page.setViewportSize({ width: 390, height: 844 })
       await page.getByRole('button', { name: 'Show chats', exact: true }).click()
+      await verifyHierarchy()
+      await page.screenshot({ path: test.info().outputPath('mobile-project-first-sidebar.png') })
       await sidebar.getByRole('button', { name: 'New project', exact: true }).click()
       await expect(dialog.getByRole('textbox')).toHaveCount(1)
       await dialog.getByRole('textbox').fill('Workspace Alpha')
@@ -69,7 +104,9 @@ test('custom WebApp creates a name-only project with a durable server-owned prim
       if (gateway.exitCode === null) {
         gateway.kill('SIGTERM')
         await once(gateway, 'exit', { signal: AbortSignal.timeout(10_000) }).catch(() => {
-          if (gateway.exitCode === null) gateway.kill('SIGKILL')
+          if (gateway.exitCode === null) {
+            gateway.kill('SIGKILL')
+          }
         })
       }
     }

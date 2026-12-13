@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Codicon } from '@/components/ui/codicon'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 
 import { agentKey, type SimplifiedAgent } from '../use-simplified-agents'
@@ -10,8 +11,32 @@ interface BrowserProjectListProps {
   connectionId: string | null
   profile: string
   showAll: boolean
-  onNewProject?: (agent: SimplifiedAgent) => void
   renderAgent: (agent: SimplifiedAgent) => ReactNode
+}
+
+interface BrowserNewProjectActionProps {
+  agents: readonly SimplifiedAgent[]
+  connectionId: string | null
+  profile: string
+  onNewProject: (agent: SimplifiedAgent) => void
+}
+
+/** Project creation precedes chat creation and stays bound to the selected owner. */
+export function BrowserNewProjectAction(props: BrowserNewProjectActionProps) {
+  const ownerKey = agentSidebarKey({ connectionId: props.connectionId, profile: props.profile })
+  const agent = props.agents.find(candidate => agentKey(candidate) === ownerKey)
+  return (
+    <Button
+      className="browser-new-project-action"
+      data-slot="browser-new-project-action"
+      disabled={!agent}
+      onClick={() => agent && props.onNewProject(agent)}
+      variant="ghost"
+    >
+      <Codicon aria-hidden name="new-folder" size="1rem" />
+      <span>New project</span>
+    </Button>
+  )
 }
 
 /** Keep the loose-chat boundary inside its owner tree, including unsent drafts. */
@@ -41,11 +66,6 @@ export function BrowserProjectList(props: BrowserProjectListProps) {
         {visible.map(agent => (
           <div key={agentKey(agent)}>
             {props.showAll && <h3 className="portal-section-header">{agent.label}</h3>}
-            {props.onNewProject && (
-              <Button onClick={() => props.onNewProject?.(agent)} size="sm" variant="ghost">
-                New project
-              </Button>
-            )}
             {props.renderAgent(agent)}
           </div>
         ))}

@@ -44,6 +44,12 @@ This release changes backend Python and the generated RPC contract in addition t
 
 Verification for this feature: 25 workspace-creation cases, 67 existing project RPC/CLI/DB cases, generated-contract checks and config-doc checks passed. The focused dialog/membership rerun passed 63 tests. `e2e/core/webapp-custom-project-workspace.spec.ts` passed against the real compiled WebApp: create with one name field, actual directory mode `0700`, native primary-folder row, persistence after reload, mobile one-field dialog and duplicate-name refusal. The existing custom two-chat desktop/mobile E2E and final production renderer build also passed. These browser journeys use disposable state, not production records. Full monorepo typecheck remains subject to the existing limitation below.
 
+## Project-first sidebar actions
+
+The custom browser sidebar places **New project** above **New chat** in both document and visual order. Project creation uses a full-width folder-plus action with a filled surface and border. Chat creation is a lighter, slightly indented secondary action. There is one top-level project action, bound to the selected connection/profile; absent owner metadata disables it rather than guessing a target. Project/session lists, unassigned chats and native Desktop behavior are retained. This is presentation hierarchy, not a new requirement that every chat have a project.
+
+Focused browser-project, dialog and membership regression passed 67 tests. The compiled-WebApp E2E checks order, typography/background priority, a single project action and functioning name-only creation on desktop and mobile; the separate two-chat navigation journey remains covered. Publishing and production activation require their own release verification.
+
 ## Build from source
 
 Use the complete repository, not only `apps/desktop`. This revision declares Node 26 or newer in `package.json` and pins its tooling in `pm/lock.json`. Follow the repository's official activation/install workflow to obtain the correct pnpm version; do not substitute npm or an arbitrary pnpm version.

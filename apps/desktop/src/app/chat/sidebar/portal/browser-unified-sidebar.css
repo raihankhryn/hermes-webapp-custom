@@ -59,6 +59,39 @@
   }
 }
 
+/* Project-first creation hierarchy. Native Desktop keeps its current controls. */
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .browser-new-project-action {
+  flex-shrink: 0;
+  justify-content: flex-start;
+  gap: var(--portal-sidebar-action-gap);
+  min-height: var(--portal-row-panel);
+  height: auto;
+  padding-inline: var(--portal-sidebar-action-pad);
+  border: 1px solid var(--portal-stroke-edge);
+  border-radius: var(--portal-radius-control);
+  background: var(--portal-sidebar-action);
+  color: var(--ui-text-primary);
+  font-size: var(--portal-type-ui-size);
+  font-weight: var(--portal-sidebar-action-weight);
+}
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .browser-new-project-action:hover {
+  background: var(--portal-sidebar-hover);
+}
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .portal-new-session {
+  margin-inline-start: 0.5rem;
+  background: transparent;
+}
+:root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .portal-new-session > button {
+  color: var(--ui-text-secondary);
+  font-weight: 400;
+}
+@media (pointer: coarse) {
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .browser-new-project-action,
+  :root[data-shell='portal'][data-hermes-desktop-host='browser'] .portal-sidebar .portal-new-session {
+    min-height: 44px;
+  }
+}
+
 .browser-project-list .portal-agent-sessions {
   padding-block: 0;
 }

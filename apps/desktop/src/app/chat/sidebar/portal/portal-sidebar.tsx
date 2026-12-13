@@ -77,7 +77,7 @@ import { agentKey, agentOwner, sessionAgentLabeler } from '../use-simplified-age
 
 import { AGENT_CHAT_CAP, AGENT_CHAT_STEP, computeAgentChatLimits, computeShowMoreStep } from './agent-chat-cap'
 import { arrangeAgentChats } from './agent-chat-order'
-import { BrowserProjectList, BrowserUnassignedChats } from './browser-project-list'
+import { BrowserNewProjectAction, BrowserProjectList, BrowserUnassignedChats } from './browser-project-list'
 import { CreateAccountCard } from './create-account-card'
 import { PortalAgentProjects } from './portal-agent-projects'
 import { PortalBotAgentDialogs } from './portal-bot-agent-items'
@@ -451,7 +451,6 @@ function BrowserAgentSessions(props: ComponentProps<typeof SimplifiedAgentList>)
     <BrowserProjectList
       agents={props.agents.agents}
       connectionId={connectionId}
-      onNewProject={agent => openPortalCreateProjectDialog({ agentLabel: agent.label, owner: agentOwner(agent) })}
       profile={profile}
       renderAgent={agent => props.renderSessions(props.agents.sessionsByAgent.get(agentKey(agent)) ?? [], agent)}
       showAll={showAll}
@@ -934,6 +933,14 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar> & { navi
           </div>
         )}
         <PortalSidebarHead search={searchBox} />
+        {browser && !searchBox.open && (
+          <BrowserNewProjectAction
+            agents={agents.agents}
+            connectionId={activeConnection}
+            onNewProject={agent => openPortalCreateProjectDialog({ agentLabel: agent.label, owner: agentOwner(agent) })}
+            profile={activeProfile}
+          />
+        )}
         {/* One slot under the header: New chat's row, or the search field in its place while it is
             out — never both, so the sections below keep their place when search opens (HADESK-53).
             SimplifiedNewSession stays mounted (`hidden`) so its `session.new` agent claim survives

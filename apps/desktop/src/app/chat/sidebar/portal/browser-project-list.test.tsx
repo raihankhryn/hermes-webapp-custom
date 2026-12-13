@@ -50,20 +50,24 @@ it('retains every owner tree in explicit all profiles mode', () => {
   )
   expect(screen.getAllByRole('button')).toHaveLength(3)
 })
-it('starts project creation for the displayed owner', () => {
+it('starts top-level project creation only for the selected owner', () => {
+  expect(browserProjects).toHaveProperty('BrowserNewProjectAction', expect.any(Function))
+  const { BrowserNewProjectAction } = browserProjects
   const create = vi.fn()
-  render(
-    <BrowserProjectList
-      agents={agents}
-      connectionId="local"
-      onNewProject={create}
-      profile="work"
-      renderAgent={() => null}
-      showAll={false}
-    />
+  const { rerender } = render(
+    <BrowserNewProjectAction agents={agents} connectionId="local" onNewProject={create} profile="work" />
   )
   fireEvent.click(screen.getByRole('button', { name: 'New project' }))
-  expect(create).toHaveBeenCalledWith(agents[0])
+  expect(create).toHaveBeenLastCalledWith(agents[0])
+  rerender(<BrowserNewProjectAction agents={agents} connectionId="remote" onNewProject={create} profile="work" />)
+  fireEvent.click(screen.getByRole('button', { name: 'New project' }))
+  expect(create).toHaveBeenLastCalledWith(agents[1])
+  rerender(<BrowserNewProjectAction agents={agents} connectionId="local" onNewProject={create} profile="default" />)
+  fireEvent.click(screen.getByRole('button', { name: 'New project' }))
+  expect(create).toHaveBeenLastCalledWith(agents[2])
+  rerender(<BrowserNewProjectAction agents={[]} connectionId="local" onNewProject={create} profile="work" />)
+  expect(screen.getByRole('button', { name: 'New project' }).hasAttribute('disabled')).toBe(true)
+  expect(create).toHaveBeenCalledTimes(3)
 })
 
 it('separates unassigned chats and drafts inside each owner tree', () => {
