@@ -2,6 +2,9 @@ import { useStore } from '@nanostores/react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import { type ReactElement, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
+import { mainChatOccupied } from '@/app/open-session'
+import { $openSheet, closeOpenSheet } from '@/app/shell/shell-sheet'
+import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { AgentOrb } from '@/components/ui/agent-orb'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -13,13 +16,15 @@ import type { SessionInfo } from '@/hermes'
 import { useResizeObserver } from '@/hooks/use-resize-observer'
 import { useI18n } from '@/i18n'
 import { ChevronDown, Message as IconMessage } from '@/lib/icons'
+import { isBrowserHostedDesktop } from '@/lib/platform'
+import { clearPendingPortalProjectNewChat } from '@/store/portal-projects'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import { recordAction } from '@/store/desktop-metrics'
 import { recordIaAction } from '@/store/ia-metrics'
 import { $bindings, bindingsFor } from '@/store/keybinds'
 import { $activeGatewayProfile, $newChatRoute, $profiles } from '@/store/profile'
-import { knownSessionOwner } from '@/store/session'
+import { $activeSessionId, knownSessionOwner, $selectedStoredSessionId } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionTiles } from '@/store/session-states'
 import { claimSimplifiedNewSession } from '@/store/simplified-new-session'
@@ -172,6 +177,23 @@ export function SimplifiedNewSession({
     setOpen(next)
   }
 
+  function start(agent: Parameters<typeof startSimplifiedAgentSession>[0]): void {
+    if (
+      isBrowserHostedDesktop() &&
+      onSplit &&
+      mainChatOccupied($activeSessionId.get(), $selectedStoredSessionId.get())
+    ) {
+      clearPendingPortalProjectNewChat()
+      setWorkspaceScope('sessions')
+      onSplit('center', newSessionSplitTarget(agent))
+    } else {
+      startSimplifiedAgentSession(agent)
+    }
+    if (isBrowserHostedDesktop() && $openSheet.get() === 'sessions') {
+      closeOpenSheet()
+    }
+  }
+
   /** The row's command. Answers whether it opened a chat, so the keyboard shortcut falls back to the
    *  shell's own fresh draft when this row has nothing to start (see the claim below). */
   function request(): boolean {
@@ -180,7 +202,7 @@ export function SimplifiedNewSession({
 
     if (selected) {
       recordIaAction('ia.new_session.specific')
-      startSimplifiedAgentSession(selected)
+      start(selected)
 
       return true
     }
@@ -202,10 +224,10 @@ export function SimplifiedNewSession({
 
     if (agent) {
       recordIaAction('ia.new_session.specific')
-      startSimplifiedAgentSession(agent)
+      start(agent)
     } else {
       recordIaAction('ia.new_session.default')
-      startSimplifiedAgentSession({ connectionId: owner, profile: defaultProfile })
+      start({ connectionId: owner, profile: defaultProfile })
     }
   }
 

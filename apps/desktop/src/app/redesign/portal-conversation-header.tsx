@@ -1,6 +1,8 @@
 import { useStore } from '@nanostores/react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { isBrowserHostedDesktop } from '@/lib/platform'
+
 import { hudTargetSessionId } from '@/app/hud/handoff'
 import { $workspaceIsPage, appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
 import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
@@ -11,12 +13,7 @@ import { $narrowOverlayPaneIds } from '@/components/pane-shell/narrow-overlay-st
 import { tabStripVisibleForZone } from '@/components/pane-shell/tree/renderer/strip-visibility'
 import { paneChrome } from '@/components/pane-shell/tree/renderer/track-model'
 import type { ZoneHeaderHook } from '@/components/pane-shell/tree/renderer/zone-header-provider'
-import {
-  $layoutTree,
-  $narrowViewport,
-  activateTreePane,
-  closeTabPane
-} from '@/components/pane-shell/tree/store'
+import { $layoutTree, $narrowViewport, activateTreePane, closeTabPane } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import {
@@ -388,9 +385,7 @@ export function PortalChatsToggle({ variant = 'chrome' }: { variant?: 'chrome' |
     }
   }
 
-  const icon = (
-    <TitlebarIcon name={compact ? 'menu' : open ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
-  )
+  const icon = <TitlebarIcon name={compact ? 'menu' : open ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
 
   if (variant === 'simple') {
     return (
@@ -500,11 +495,15 @@ function PortalViewMenu() {
             <span>{t.titlebar.enterHud}</span>
           </DropdownMenuItem>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate(SETTINGS_ROUTE)}>
-          <Codicon name="settings-gear" />
-          <span>{t.titlebar.openSettings}</span>
-        </DropdownMenuItem>
+        {!isBrowserHostedDesktop() && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => navigate(SETTINGS_ROUTE)}>
+              <Codicon name="settings-gear" />
+              <span>{t.titlebar.openSettings}</span>
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

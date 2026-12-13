@@ -56,6 +56,25 @@ function openPicker() {
   fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
 }
 
+it('keeps an occupied WebApp chat when New chat opens another tab', () => {
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  $selectedStoredSessionId.set('first-chat')
+  const split = vi.fn()
+  const view = render(<SimplifiedNewSession onFallback={vi.fn()} onSplit={split} sessions={[]} />)
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'New session' }))
+    expect(split).toHaveBeenCalledExactlyOnceWith('center', {
+      profile: 'research',
+      route: { connectionId: 'alpha', profile: 'research' }
+    })
+    expect(profile.newSessionInAgent).not.toHaveBeenCalled()
+    expect($selectedStoredSessionId.get()).toBe('first-chat')
+  } finally {
+    view.unmount()
+    delete document.documentElement.dataset.hermesDesktopHost
+  }
+})
+
 it('starts directly with the sole agent, without a picker', () => {
   profile.$profiles.set([{ name: 'research', is_default: false }] as typeof profile.$profiles.value)
   render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)

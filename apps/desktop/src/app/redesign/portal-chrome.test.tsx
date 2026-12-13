@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { $apiRequestScope } from '@/api/client'
 import { $workspaceIsPage } from '@/app/routes'
 import { StatusbarControls } from '@/app/shell/statusbar-controls'
+import { $narrowViewport } from '@/components/pane-shell/tree/store'
 import { en } from '@/i18n/en'
 import { $primaryGatewayRoute } from '@/store/gateway-primary-route'
 import { $activeGatewayProfile, $profiles } from '@/store/profile'
@@ -52,6 +53,24 @@ afterEach(() => {
 function Location() {
   return <output>{useLocation().search}</output>
 }
+
+it.each([false, true])('omits browser conversation settings at narrow=%s', (narrow: boolean) => {
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  $narrowViewport.set(narrow)
+  try {
+    render(
+      <MemoryRouter>
+        <PortalAgentSettingsButton paneId="workspace" />
+        <PortalAgentSettingsButton paneId="session-tile:remote-chat" />
+      </MemoryRouter>
+    )
+    expect(screen.queryAllByRole('button', { name: 'Agent settings' })).toHaveLength(0)
+  } finally {
+    cleanup()
+    $narrowViewport.set(false)
+    delete document.documentElement.dataset.hermesDesktopHost
+  }
+})
 
 it('opens the viewed tile’s agent settings, never the ambient agent', () => {
   $sessions.set([makeSessionInfo({ id: 'remote-chat', connection_id: 'remote', profile: 'research' })])

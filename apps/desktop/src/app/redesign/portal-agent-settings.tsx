@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { defaultAgentDisplayName } from '@/store/profile'
 import { $selectedStoredSessionId } from '@/store/session'
 
@@ -53,6 +54,11 @@ export function useConversationAgent(paneId: string) {
  *  extra tile's own header. */
 export function PortalAgentSettingsAction({ open }: { open: (() => void) | null }) {
   const { t } = useI18n()
+
+  // The WebApp keeps Settings in the sidebar, not conversation chrome.
+  if (isBrowserHostedDesktop()) {
+    return null
+  }
 
   return (
     <Tip label={t.simplifiedAgents.settings} placement="toolbar">

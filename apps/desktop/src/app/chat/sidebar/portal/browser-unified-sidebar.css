@@ -49,6 +49,16 @@
   border-inline-end: 1px solid var(--portal-stroke-edge);
 }
 
+/* The compact browser drawer includes navigation, so it has no separate native rail.
+   Keep the shared sheet cap (including zoom-aware dismiss space), without subtracting a rail. */
+@media (max-width: 639.98px) {
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-narrow-overlay-side='left']:has(.portal-sidebar) {
+    --portal-sheet-panel-width: var(--portal-sheet-width);
+    inset-inline-start: 0;
+  }
+}
+
 .browser-project-list .portal-agent-sessions {
   padding-block: 0;
 }

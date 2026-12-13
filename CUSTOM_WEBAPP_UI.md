@@ -16,8 +16,14 @@ This fork preserves the Hermes upstream source and adds an independently maintai
 - Browser Dark uses a neutral palette: sidebar `#111111`, chat canvas `#000000`, composer and assistant bubbles `#1B1B1B`, user bubbles `#262626`, and a 1px `#3A3A3A` sidebar boundary.
 - Rounded user/right and assistant/left text bubbles, keeping Markdown, code, tables, message actions and separate error/tool/reasoning surfaces.
 - Chat/session tabs use the same shared `PaneTab` style as Overview and Browser: content-sized width, 32px desktop height, small control corners and no active underline. The lone title uses matching active tokens.
+- Plain browser sidebar selection retains previously opened chats as tabs. New chat preserves an occupied main conversation. Desktop strips and mobile pickers share the same open-chat state; reselecting the main chat retains explicit resume/retry behavior.
+- The compact browser drawer starts at the viewport edge, without the hidden native rail offset. Settings remains in the sidebar, not the desktop/mobile topbar or its View menu.
 
 Local tab-style verification: `scripts/check-tab-style.mjs` runs Chromium against `tab-style-fixture.html` served by Vite on loopback port 5174. The fixture uses real PaneTab components and production source styles, without a gateway, credentials or account data. Set `CHROMIUM_PATH` to the supported Chromium executable. Building this change does not deploy it; rollout and exact-target verification must be completed separately.
+
+Navigation regression: `e2e/core/webapp-custom-navigation.spec.ts` runs the actual built WebApp and an isolated gateway with a local scripted provider. It creates two disposable conversations, switches desktop tabs, checks the edge-aligned mobile drawer and retained sidebar Settings, and switches both chats through the mobile picker. No production state or paid provider is used. On an s6 management host, it explicitly starts only its disposable gateway home with the documented `gateway run --no-supervise` flag and terminates that child in `finally`. Set `HERMES_E2E_PYTHON`, `HERMES_E2E_CHROMIUM`, and `HERMES_E2E_CORE_ROOT` to approved local tools and scratch storage, then run the spec with `e2e/core/playwright.config.ts`.
+
+The focused navigation/chrome run passed 167 tests with one conditional skip. All 16 isolated mobile/native geometry cases passed via `scripts/browser-unified-mobile-geometry.mjs`. Production renderer build and the full isolated two-chat browser journey passed. Full renderer typecheck is still blocked by sibling-workspace declarations and an unrelated existing tool-media-slot test type mismatch; it is not reported as passed.
 
 Native Desktop keeps its existing navigation and visual treatment. This fork does not include provider credentials, private profiles, conversation databases, authentication tickets or the isolated development runtime.
 

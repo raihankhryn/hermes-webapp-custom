@@ -297,10 +297,10 @@ describe('titlebar app-action cluster', () => {
   })
 
   afterEach(() => {
+    cleanup()
     $narrowViewport.set(false)
     $narrowOverlayPaneIds.set(new Set())
     setTitlebarAppActionsSide('right')
-    cleanup()
     $shellChoice.set(null)
     vi.unstubAllGlobals()
     delete window.document.documentElement.dataset.hermesDesktopHost
@@ -559,6 +559,17 @@ describe('titlebar app-action cluster', () => {
     expect(within(right).queryByLabelText('Open settings')).toBeNull()
   })
 
+  it.each([false, true])('omits browser classic topbar settings on both sides at narrow=%s', (narrow: boolean) => {
+    $shellChoice.set(false)
+    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    $narrowViewport.set(narrow)
+    renderControls('/')
+    expect(screen.queryByRole('button', { name: 'Open settings' })).toBeNull()
+    act(() => setTitlebarAppActionsSide('left'))
+    expect(screen.queryByRole('button', { name: 'Open settings' })).toBeNull()
+    expect(screen.getByLabelText('Layout editor')).toBeTruthy()
+  })
+
   it('keeps HUD hidden in the browser on either app-action side', () => {
     $shellChoice.set(false)
     vi.stubGlobal('hermesDesktop', { ...window.hermesDesktop, hud: undefined })
@@ -622,9 +633,7 @@ it('brings a hidden sidebar back in Simple mode from its own header button, not 
     setSidebarOpen(false)
     $narrowViewport.set(true)
   })
-  expect(screen.getByRole('button', { name: 'Show chats' }).getAttribute('data-slot')).toBe(
-    'portal-chats-toggle'
-  )
+  expect(screen.getByRole('button', { name: 'Show chats' }).getAttribute('data-slot')).toBe('portal-chats-toggle')
   expect(screen.queryAllByRole('button', { name: 'Show chats' })).toHaveLength(1)
 
   act(() => $narrowViewport.set(false))

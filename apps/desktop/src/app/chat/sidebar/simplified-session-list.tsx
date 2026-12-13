@@ -17,6 +17,7 @@ import { $apiRequestScope } from '@/api/client'
 import { sessionDotLabel } from '@/app/chat/session-status-dot'
 import { PlatformSourceGlyph } from '@/app/messaging/platform-icon'
 import { openSession, type OpenSessionNavigate } from '@/app/open-session'
+import { $openSheet, closeOpenSheet } from '@/app/shell/shell-sheet'
 import { useStableNavigate } from '@/app/stable-navigate'
 import { formatMessageTimestamp } from '@/components/assistant-ui/thread/timestamp'
 import { queryVisible } from '@/components/pane-shell/pane-visibility'
@@ -36,6 +37,7 @@ import { type Translations, useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
 import { displayPath } from '@/lib/display-path'
 import { CornerDownRight, MoreHorizontal } from '@/lib/icons'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { SESSION_ROW_AREAS } from '@/lib/session-row-slots'
 import { messagingSessionSource, sessionSourceLabel } from '@/lib/session-source'
 import { coarseElapsed } from '@/lib/time'
@@ -44,7 +46,15 @@ import { recordIaAction } from '@/store/ia-metrics'
 import { $interfaceMode, type InterfaceMode } from '@/store/interface-mode'
 import { $activeGatewayProfile, defaultAgentDisplayName } from '@/store/profile'
 import { $projectOwnerBySessionId, $projects } from '@/store/projects'
-import { $activeSessionId, $freshDraftReady, $messages, knownSessionOwner, ownerLookupSessionRows, sessionPinId } from '@/store/session'
+import {
+  $activeSessionId,
+  $freshDraftReady,
+  $messages,
+  $selectedStoredSessionId,
+  knownSessionOwner,
+  ownerLookupSessionRows,
+  sessionPinId
+} from '@/store/session'
 import { $sessionColorById, $sessionColorOverrides, sessionColorFor } from '@/store/session-color'
 import { $sessionDotStateById, hasLiveTurn, type SessionDotState } from '@/store/session-dot-state'
 import { $focusedSessionIsTile, $focusedTreePaneId } from '@/store/session-focus'
@@ -295,7 +305,21 @@ function activateSessionRow(input: {
       ownerRoute: sessionOwnerRouteFromRow(input.row)
     })
   } else if (canOpenSessionOwner(input.row.id, sessionOwnerRouteFromRow(input.row))) {
-    input.onResumeSession(input.row.id, input.row)
+    const browser = isBrowserHostedDesktop()
+    if (browser && $selectedStoredSessionId.get() !== input.row.id) {
+      // WebApp sidebar selection retains opened chats in the shared strip/picker.
+      // Stack spends an empty main draft but never replaces an existing chat.
+      openSession(input.row.id, input.navigate, 'stack', {
+        workspaceMode: 'sessions',
+        ownerRoute: sessionOwnerRouteFromRow(input.row)
+      })
+    } else {
+      // A main-chat reselect must retain its explicit resume/retry path.
+      input.onResumeSession(input.row.id, input.row)
+    }
+    if (browser && $openSheet.get() === 'sessions') {
+      closeOpenSheet()
+    }
   }
 }
 
@@ -690,9 +714,7 @@ function StoredSessionRow({
       aria-current={selected ? 'page' : undefined}
       className="portal-session-row"
       data-working={liveTurn ? 'true' : undefined}
-      onClick={event =>
-        activateSessionRow({ event, navigate, onResumeSession: props.onResumeSession, row, surface })
-      }
+      onClick={event => activateSessionRow({ event, navigate, onResumeSession: props.onResumeSession, row, surface })}
       // Alt+Up/Down moves the row a place, the keyboard's way to the order a drag makes.
       onKeyDown={
         onMove &&
@@ -1041,10 +1063,7 @@ export function SimplifiedSessionList({
   const partitionClusters = (clusters: PortalBranchCluster[]) =>
     props.showAgent
       ? [clusters]
-      : [
-          clusters.filter(cluster => isPinned(cluster.parent)),
-          clusters.filter(cluster => !isPinned(cluster.parent))
-        ]
+      : [clusters.filter(cluster => isPinned(cluster.parent)), clusters.filter(cluster => !isPinned(cluster.parent))]
 
   const orderedClusters = partitionClusters(allClusters).flat()
 
@@ -1072,7 +1091,10 @@ export function SimplifiedSessionList({
   }
 
   const keep = (row: SessionInfo) =>
-    row.provisional || isRowSelected(row) || hasLiveTurn(dots[row.id] ?? 'idle') || visited.keys.includes(sessionRowKey(row))
+    row.provisional ||
+    isRowSelected(row) ||
+    hasLiveTurn(dots[row.id] ?? 'idle') ||
+    visited.keys.includes(sessionRowKey(row))
 
   const fold = resolveSessionFold(
     orderedClusters,
