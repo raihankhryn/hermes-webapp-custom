@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { PathText } from '@/components/ui/path-text'
 import { useI18n } from '@/i18n'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { cn } from '@/lib/utils'
-import { notify } from '@/store/notifications'
+import { notify, notifyError } from '@/store/notifications'
 import {
   $portalAgentProjects,
   $portalCreateProjectDialog,
@@ -34,6 +35,7 @@ import { usePortalProjectsCopy } from './portal-projects-copy'
 export function PortalCreateProjectDialog() {
   const { t } = useI18n()
   const copy = usePortalProjectsCopy()
+  const managedWorkspace = isBrowserHostedDesktop()
   const request = useStore($portalCreateProjectDialog)
   const allProjects = useStore($portalAgentProjects)
   const [name, setName] = useState('')
@@ -113,10 +115,21 @@ export function PortalCreateProjectDialog() {
       priorSession ? [priorSession] : undefined,
       $portalProjectBackendSupport.get()
     )
-    const created = await createPortalProjectSynced(owner, trimmed, {
-      folder,
-      moveSessionId: sessionId
-    })
+    let created: Awaited<ReturnType<typeof createPortalProjectSynced>>
+
+    try {
+      created = await createPortalProjectSynced(owner, trimmed, {
+        ...(managedWorkspace ? { managedWorkspace: true } : { folder }),
+        moveSessionId: sessionId
+      })
+    } catch (error) {
+      if ($portalCreateProjectDialog.get() === activeRequest) {
+        setSubmitting(false)
+        notifyError(error, 'Could not create project')
+      }
+
+      return
+    }
 
     if ($portalCreateProjectDialog.get() !== activeRequest) {
       return
@@ -212,42 +225,44 @@ export function PortalCreateProjectDialog() {
               ) : null}
             </div>
 
-            <div className="portal-create-project-folder" data-slot="portal-create-project-folder">
-              <div className="portal-create-project-label-row">
-                <span className="portal-create-project-label">{copy.folderLabel}</span>
-                <span className="portal-create-project-counter">{copy.optionalLabel}</span>
-              </div>
-              {folder ? (
-                <div className="portal-create-project-folder-chip">
-                  <Codicon aria-hidden name="folder-opened" size="0.875rem" />
-                  <PathText className="min-w-0 flex-1 truncate" path={folder} />
-                  <Button
-                    aria-label={copy.removeFolder}
-                    onClick={() => setFolder(null)}
-                    size="icon-xs"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Codicon aria-hidden name="close" size="0.75rem" />
-                  </Button>
+            {!managedWorkspace ? (
+              <div className="portal-create-project-folder" data-slot="portal-create-project-folder">
+                <div className="portal-create-project-label-row">
+                  <span className="portal-create-project-label">{copy.folderLabel}</span>
+                  <span className="portal-create-project-counter">{copy.optionalLabel}</span>
                 </div>
-              ) : (
-                <Button
-                  className="justify-start"
-                  disabled={pickingFolder}
-                  onClick={() => void handlePickFolder()}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <Codicon aria-hidden name="folder-opened" size="0.875rem" />
-                  {pickingFolder ? copy.choosingFolder : copy.attachFolder}
-                </Button>
-              )}
-              <p className="portal-create-project-hint">
-                {copy.folderHint}
-              </p>
-            </div>
+                {folder ? (
+                  <div className="portal-create-project-folder-chip">
+                    <Codicon aria-hidden name="folder-opened" size="0.875rem" />
+                    <PathText className="min-w-0 flex-1 truncate" path={folder} />
+                    <Button
+                      aria-label={copy.removeFolder}
+                      onClick={() => setFolder(null)}
+                      size="icon-xs"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Codicon aria-hidden name="close" size="0.75rem" />
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    className="justify-start"
+                    disabled={pickingFolder}
+                    onClick={() => void handlePickFolder()}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    <Codicon aria-hidden name="folder-opened" size="0.875rem" />
+                    {pickingFolder ? copy.choosingFolder : copy.attachFolder}
+                  </Button>
+                )}
+                <p className="portal-create-project-hint">
+                  {copy.folderHint}
+                </p>
+              </div>
+            ) : null}
 
             <DialogFooter>
               <Button onClick={closePortalCreateProjectDialog} type="button" variant="outline">

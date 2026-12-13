@@ -10,6 +10,7 @@ import os
 import threading
 
 from .method_ctx import HandlerRegistry, bind_module
+from .project_workspace import create_workspace_project as _create_workspace_project
 
 _registry = HandlerRegistry()
 method = _registry.method
@@ -105,6 +106,13 @@ def _(rid, params, pdb, conn) -> dict:
     record_feature_used("projects")
     proj = pdb.get_project(conn, pid)
     return _ok(rid, {"project": proj.to_dict() if proj else None})
+
+
+@_projects_method("projects.create_workspace")
+def _(rid, params, pdb, conn) -> dict:
+    root = (_load_cfg().get("webapp") or {}).get("project_workspace_root")
+    project = _create_workspace_project(conn, str(params.get("name") or ""), root)
+    return _ok(rid, {"project": project.to_dict() if project else None})
 
 
 @_projects_method("projects.archive")

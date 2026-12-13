@@ -2833,6 +2833,24 @@
       }
     },
     {
+      "name": "projects.create_workspace",
+      "summary": "Create a new directory and native project beneath the configured WebApp workspace root; existing paths are refused.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ProjectsCreateWorkspaceParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/OptionalProjectResult"
+        }
+      }
+    },
+    {
       "name": "projects.delete",
       "summary": "Delete a project and its folders; answers the full listing.",
       "params": [
@@ -35235,6 +35253,33 @@
           "name"
         ],
         "title": "ProjectsCreateParams",
+        "type": "object"
+      },
+      "ProjectsCreateWorkspaceParams": {
+        "additionalProperties": false,
+        "description": "The server, not the client, selects and validates the workspace root.",
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProjectsCreateWorkspaceParams",
         "type": "object"
       },
       "ProjectsDiscoverReposParams": {

@@ -1057,12 +1057,14 @@ export function syncPortalAgentProjects(owner: AgentSidebarOwner): Promise<void>
 }
 
 export interface CreateSyncedProjectOptions {
+  /** Server provisions the workspace; no caller-selected filesystem paths cross this RPC. */
+  managedWorkspace?: boolean
   folder?: string | null
   moveSessionId?: string
 }
 
 /** Create a project backed by `projects.db` (supports both folder-less and folder-backed projects).
- *  Falls back to local persistence if the backend is unavailable. */
+ *  Native creation retains its offline local fallback; managed workspaces require server success. */
 // A timeout or lost reply may come after the backend committed the move, or before anything was
 // sent: read the chat's stored membership to tell. If that read fails too, count the chat as not
 // moved, so Undo never writes over a filing this move may not have changed.
@@ -1103,13 +1105,14 @@ export async function createPortalProjectSynced(
   }
 
   const folder = options.folder?.trim() || null
+  const syncEpoch = capturePortalSyncEpoch(owner)
 
   try {
     const res = await requestGatewayForAgent<{ project?: BackendProjectRecord | null }>(
       owner.connectionId,
       owner.profile,
-      'projects.create',
-      {
+      options.managedWorkspace ? 'projects.create_workspace' : 'projects.create',
+      options.managedWorkspace ? { name, profile: owner.profile } : {
         folders: folder ? [folder] : [],
         name,
         ...(folder ? { primary_path: folder } : {}),
@@ -1119,6 +1122,10 @@ export async function createPortalProjectSynced(
       undefined,
       { spawnPriority: 'foreground' }
     )
+
+    if (options.managedWorkspace && !isPortalSyncCurrent(owner, syncEpoch)) {
+      return null
+    }
 
     if (res?.project) {
       const mapped = projectInfoToPortalProject(res.project)
@@ -1157,8 +1164,16 @@ export async function createPortalProjectSynced(
 
       return result
     }
+
+    if (options.managedWorkspace) {
+      throw new Error('The server did not return the created workspace project')
+    }
   } catch (err) {
-    if (!isOfflineOrUnsupportedRpc(err)) {
+    if (options.managedWorkspace && !isPortalSyncCurrent(owner, syncEpoch)) {
+      return null
+    }
+
+    if (options.managedWorkspace || !isOfflineOrUnsupportedRpc(err)) {
       notifyError(err, 'Could not create project')
 
       return null

@@ -5,6 +5,9 @@
  * the zone/shell menu), and Classic tab-strip context-menu preservation.
  */
 
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+
 import { expect, type Page, test } from '@playwright/test'
 
 import { DISCOVERY_SPLASHES_SEEN, seedUiPreferences } from '../ui-preferences-seed'
@@ -113,15 +116,20 @@ async function verifyPortalProjectRowContextMenu(page: Page) {
 
   const dialog = page.locator('[data-slot="portal-create-project-dialog"]')
   await expect(dialog).toBeVisible({ timeout: 15_000 })
+  await expect(dialog.getByRole('textbox')).toHaveCount(1)
+  await expect(dialog.locator('[data-slot="portal-create-project-folder"]')).toHaveCount(0)
   await dialog.getByRole('textbox').fill('Orbit Launch')
   await dialog.getByRole('button', { name: 'Create project', exact: true }).click()
   await expect(dialog).toHaveCount(0, { timeout: 15_000 })
 
+  // A real managed project survives browser state reconstruction after reload.
+  await page.reload()
+  await expect(composer(page)).toBeVisible({ timeout: 60_000 })
   const projectItem = page.locator('[data-slot="portal-project-item"]', { hasText: 'Orbit Launch' }).first()
   const items = await rightClickAndReadMenu(page, projectItem)
 
   expect(items).toContain('New chat')
-  expect(items).toContain('Attach folder…')
+  expect(items).toContain('Add folder…')
   expect(items).toContain('Appearance')
   expect(items).toContain('Rename…')
   expect(items).toContain('Delete project')
@@ -177,6 +185,16 @@ async function verifyClassicTabStripMenuPreserved(page: Page, origin: string) {
 
 test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project menu, Classic keeps tab toggle', async () => {
   await withWebapp('page-project-context-menu', async (sandbox, _provider, browser) => {
+    // The browser must provision only inside this disposable server-owned root.
+    const workspaceRoot = path.join(sandbox.home, 'project-workspaces')
+    fs.mkdirSync(workspaceRoot)
+    const configPath = path.join(sandbox.hermesHome, 'config.yaml')
+    const config = fs.readFileSync(configPath, 'utf8')
+    expect(config).toContain('\nwebapp:\n')
+    fs.writeFileSync(
+      configPath,
+      config.replace('\nwebapp:\n', `\nwebapp:\n  project_workspace_root: ${JSON.stringify(workspaceRoot)}\n`)
+    )
     seedUiPreferences(
       sandbox.hermesHome,
       {
@@ -215,6 +233,8 @@ test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project 
       await verifyPortalWorkspacePage(page, 'Hermes Market')
       await verifyPortalWorkspacePage(page, 'Library')
       await verifyPortalProjectRowContextMenu(page)
+      expect(fs.statSync(path.join(workspaceRoot, 'Orbit Launch')).isDirectory()).toBe(true)
+      expect(fs.readdirSync(workspaceRoot)).toEqual(['Orbit Launch'])
       await verifyClassicTabStripMenuPreserved(page, origin)
     } finally {
       await context.close()

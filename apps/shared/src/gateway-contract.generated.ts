@@ -2740,6 +2740,11 @@ export interface ProjectsCreateParams {
 export interface OptionalProjectResult {
   project?: ProjectInfo | null
 }
+/** The server, not the client, selects and validates the workspace root. */
+export interface ProjectsCreateWorkspaceParams {
+  profile?: string | null
+  name: string
+}
 /** Absent keys are left untouched; ``''`` clears ``color`` / ``icon``. */
 export interface ProjectsUpdateParams {
   profile?: string | null
@@ -7071,6 +7076,8 @@ export interface RpcMethods {
   'projects.archive': { params: ProjectsArchiveParams; result: ProjectsPayload }
   /** Create a project from a name + folders; duplicate primary paths are refused (5063). */
   'projects.create': { params: ProjectsCreateParams; result: OptionalProjectResult }
+  /** Create a new directory and native project beneath the configured WebApp workspace root; existing paths are refused. */
+  'projects.create_workspace': { params: ProjectsCreateWorkspaceParams; result: OptionalProjectResult }
   /** Delete a project and its folders; answers the full listing. */
   'projects.delete': { params: ProjectIdParams; result: ProjectsPayload }
   /** Repos for the desktop overview: scanned-from-disk (cached) ∪ session-derived. */
@@ -7453,6 +7460,7 @@ export const RPC_METHODS = [
   'projects.add_folder',
   'projects.archive',
   'projects.create',
+  'projects.create_workspace',
   'projects.delete',
   'projects.discover_repos',
   'projects.for_cwd',

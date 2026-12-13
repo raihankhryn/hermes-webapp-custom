@@ -28,6 +28,22 @@ The focused navigation/chrome run passed 167 tests with one conditional skip. Al
 
 Native Desktop keeps its existing navigation and visual treatment. This fork does not include provider credentials, private profiles, conversation databases, authentication tickets or the isolated development runtime.
 
+## Name-only project creation
+
+Browser **New project** now asks only for the project name. The new typed RPC `projects.create_workspace` creates the directory on the server, then registers its primary folder in the existing native project registry. Native Desktop keeps its existing folder picker and `projects.create` path.
+
+Enable the feature on the intended server profile with:
+
+```sh
+hermes config set webapp.project_workspace_root /opt/data/workspace/projects
+```
+
+The configured root must already exist and be writable by the application user. The default is disabled; there is no guessed root. Folder creation uses POSIX directory descriptors and a root lock. Names cannot contain traversal, separators, reserved characters or control characters and must fit the existing 25-character UI limit. Existing paths and case-insensitive duplicate project names are refused, including archived names. A failed registration removes only the newly created empty directory; it never recursively deletes user files. No schema migration, data import, provider change or active-session move is part of this operation. This is the native owner-instance workflow, not tenant isolation.
+
+This release changes backend Python and the generated RPC contract in addition to renderer assets. A renderer-only rollout is not sufficient. Rollback must restore the compatible prior image and the prior setting, without overwriting later user data.
+
+Verification for this feature: 25 workspace-creation cases, 67 existing project RPC/CLI/DB cases, generated-contract checks and config-doc checks passed. The focused dialog/membership rerun passed 63 tests. `e2e/core/webapp-custom-project-workspace.spec.ts` passed against the real compiled WebApp: create with one name field, actual directory mode `0700`, native primary-folder row, persistence after reload, mobile one-field dialog and duplicate-name refusal. The existing custom two-chat desktop/mobile E2E and final production renderer build also passed. These browser journeys use disposable state, not production records. Full monorepo typecheck remains subject to the existing limitation below.
+
 ## Build from source
 
 Use the complete repository, not only `apps/desktop`. This revision declares Node 26 or newer in `package.json` and pins its tooling in `pm/lock.json`. Follow the repository's official activation/install workflow to obtain the correct pnpm version; do not substitute npm or an arbitrary pnpm version.

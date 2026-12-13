@@ -90,6 +90,16 @@ method("projects.create", params=ProjectsCreateParams, result=OptionalProjectRes
        doc="Create a project from a name + folders; duplicate primary paths are refused (5063).")
 
 
+class ProjectsCreateWorkspaceParams(ProfileParams):
+    """The server, not the client, selects and validates the workspace root."""
+
+    name: str
+
+
+method("projects.create_workspace", params=ProjectsCreateWorkspaceParams, result=OptionalProjectResult,
+       doc="Create a new directory and native project beneath the configured WebApp workspace root; existing paths are refused.")
+
+
 class ProjectsUpdateParams(ProjectIdParams):
     """Absent keys are left untouched; ``''`` clears ``color`` / ``icon``."""
 

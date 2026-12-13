@@ -25,7 +25,10 @@ vi.mock('@/store/projects', async importOriginal => ({
   refreshProjectTree: vi.fn().mockResolvedValue(undefined)
 }))
 
+vi.mock('@/store/notifications', () => ({ notifyError: vi.fn() }))
+
 import type { SessionInfo } from '@/hermes'
+import { notifyError } from '@/store/notifications'
 import {
   $portalAgentProjects,
   $portalOptimisticSessionProject,
@@ -107,6 +110,57 @@ function seedProjects(): { backendProject: PortalProject; localProject: PortalPr
   return { backendProject, localProject }
 }
 
+it('creates a managed workspace by exact trimmed name without sending caller folders', async () => {
+  const record = {
+    id: 'p_managed', name: 'My Project', primary_path: '/server-root/My Project',
+    folders: [{ path: '/server-root/My Project', is_primary: true }]
+  }
+  requestGatewayForAgent.mockResolvedValueOnce({ project: record })
+
+  const created = await createPortalProjectSynced(owner, '  My Project  ', {
+    managedWorkspace: true, folder: '/must-not-send'
+  })
+
+  expect(requestGatewayForAgent).toHaveBeenNthCalledWith(
+    1, null, 'default', 'projects.create_workspace', { name: 'My Project', profile: 'default' },
+    8000, undefined, { spawnPriority: 'foreground' }
+  )
+  expect(created?.project).toMatchObject({ backend: true, id: 'p_managed', path: '/server-root/My Project' })
+})
+
+it.each([
+  ['unsupported', new Error('Method not found')],
+  ['offline', new Error('Gateway not connected')],
+  ['conflict', new Error('5063 Project already exists')],
+  ['server failure', new Error('5061 Workspace unavailable')],
+  ['missing receipt', null]
+])('managed workspace creation fails closed with a visible error on %s', async (_label, error) => {
+  vi.mocked(notifyError).mockClear()
+  if (error) {
+    requestGatewayForAgent.mockRejectedValueOnce(error)
+  } else {
+    requestGatewayForAgent.mockResolvedValueOnce({ project: null })
+  }
+
+  expect(await createPortalProjectSynced(owner, 'New', { managedWorkspace: true })).toBeNull()
+  expect(agentPortalProjectsFor($portalAgentProjects.get(), owner).projects).toEqual([])
+  expect(notifyError).toHaveBeenCalledWith(expect.anything(), 'Could not create project')
+  expect(requestGatewayForAgent).toHaveBeenCalledTimes(1)
+})
+
+it('does not publish a managed project or move a chat after its owner is removed', async () => {
+  let resolve!: (value: unknown) => void
+  requestGatewayForAgent.mockImplementationOnce(() => new Promise(done => { resolve = done }))
+  const creating = createPortalProjectSynced(owner, 'New', { managedWorkspace: true, moveSessionId: 's-1' })
+  dropPortalAgentProjects(owner)
+  resolve({ project: { id: 'p_new', name: 'New', primary_path: '/server/New' } })
+
+  expect(await creating).toBeNull()
+  expect(agentPortalProjectsFor($portalAgentProjects.get(), owner).projects).toEqual([])
+  expect(setSessionProjectMembershipRemote).not.toHaveBeenCalled()
+  expect(requestGatewayForAgent).toHaveBeenCalledTimes(1)
+})
+
 describe('local-only project moves on a project_id-capable backend', () => {
   it.each([
     ['assigned to a backend project', 'p_backend'],
@@ -153,7 +207,7 @@ describe('local-only project moves on a project_id-capable backend', () => {
     expect(shownProject('s-1')).toBe(localProject.id)
   })
 
-  it('create-and-move Undo returns a chat to its local-only project when the backend created the project', async () => {
+  it.each([false, true])('create-and-move Undo returns a chat to its local-only project (managed=%s)', async managedWorkspace => {
     const { localProject } = seedProjects()
     $sessions.set([{ id: 's-1', profile: 'default', project_id: null, started_at: 1 } as SessionInfo])
     setSessionProjectMembershipRemote.mockResolvedValue({ ok: true, project_id: null, revision: 2 })
@@ -161,12 +215,12 @@ describe('local-only project moves on a project_id-capable backend', () => {
 
     const record = { id: 'p_new', name: 'New' }
     requestGatewayForAgent.mockImplementation(async (_connection: unknown, _profile: unknown, method: string) =>
-      method === 'projects.create'
+      method === (managedWorkspace ? 'projects.create_workspace' : 'projects.create')
         ? { project: record }
         : { projects: method === 'projects.list' ? [{ id: 'p_backend', name: 'Backend' }, record] : [] }
     )
     setSessionProjectMembershipRemote.mockResolvedValueOnce({ ok: true, project_id: 'p_new', revision: 3 })
-    const created = (await createPortalProjectSynced(owner, 'New', { moveSessionId: 's-1' }))!
+    const created = (await createPortalProjectSynced(owner, 'New', { managedWorkspace, moveSessionId: 's-1' }))!
     expect(shownProject('s-1')).toBe('p_new')
 
     deletePortalProjectSynced(owner, created.project, {
