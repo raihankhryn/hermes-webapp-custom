@@ -15,7 +15,9 @@ This fork preserves the Hermes upstream source and adds an independently maintai
 - A labelled sun/moon theme switch above More; System remains in existing Settings.
 - Browser Dark uses a neutral palette: sidebar `#111111`, chat canvas `#000000`, composer and assistant bubbles `#1B1B1B`, user bubbles `#262626`, and a 1px `#3A3A3A` sidebar boundary.
 - Rounded user/right and assistant/left text bubbles, keeping Markdown, code, tables, message actions and separate error/tool/reasoning surfaces.
-- Consistent session tabs with a neutral active underline, ellipsis and stable hover geometry.
+- Chat/session tabs use the same shared `PaneTab` style as Overview and Browser: content-sized width, 32px desktop height, small control corners and no active underline. The lone title uses matching active tokens.
+
+Local tab-style verification: `scripts/check-tab-style.mjs` runs Chromium against `tab-style-fixture.html` served by Vite on loopback port 5174. The fixture uses real PaneTab components and production source styles, without a gateway, credentials or account data. Set `CHROMIUM_PATH` to the supported Chromium executable. Building this change does not deploy it; rollout and exact-target verification must be completed separately.
 
 Native Desktop keeps its existing navigation and visual treatment. This fork does not include provider credentials, private profiles, conversation databases, authentication tickets or the isolated development runtime.
 
