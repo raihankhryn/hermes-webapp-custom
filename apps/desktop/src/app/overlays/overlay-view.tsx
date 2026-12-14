@@ -1,5 +1,13 @@
 import { useStore } from '@nanostores/react'
-import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  createContext,
+  type CSSProperties,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef
+} from 'react'
 
 import { useNativeWindowControlsReserve } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
@@ -86,6 +94,8 @@ interface OverlayViewProps {
   headerContent?: ReactNode
   /** Top-level rail pages (e.g. Routines) omit the floating top-right close button in Portal shell. */
   hideClose?: boolean
+  /** A page with its own return control can omit the compact floating navigation toggle. */
+  hideNavToggle?: boolean
   rootClassName?: string
   /** Controls rendered on the close button's row, to its left. They ride the
    *  titlebar strip, so keep them titlebar-sized and quiet. */
@@ -133,12 +143,14 @@ function PortalOverlayChrome({
   closeLabel,
   edgeBadge,
   hideClose = false,
+  hideNavToggle = false,
   onClose,
   titlebarActions
 }: {
   closeLabel: string
   edgeBadge?: ReactNode
   hideClose?: boolean
+  hideNavToggle?: boolean
   onClose: () => void
   titlebarActions?: ReactNode
 }) {
@@ -151,20 +163,22 @@ function PortalOverlayChrome({
   return (
     <>
       <ShellSheetScrim />
-      <div className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center sm:hidden [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]">
-        <Button
-          aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
-          className="portal-chrome-button"
-          data-slot="overlay-nav-toggle"
-          onClick={() => toggleShellSheet(targetSheet)}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
-        </Button>
-      </div>
+      {!hideNavToggle && (
+        <div className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center sm:hidden [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]">
+          <Button
+            aria-expanded={sheetOpen}
+            aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
+            className="portal-chrome-button"
+            data-slot="overlay-nav-toggle"
+            onClick={() => toggleShellSheet(targetSheet)}
+            size="icon-titlebar"
+            type="button"
+            variant="ghost"
+          >
+            <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
+          </Button>
+        </div>
+      )}
       {(titlebarActions || !hideClose) && (
         // The close rides the window's end edge, where Windows/Linux paint their native caption
         // buttons: clear their real footprint (--window-controls-right) rather than sitting on the
@@ -203,6 +217,7 @@ export function OverlayView({
   edgeBadge,
   headerContent,
   hideClose = false,
+  hideNavToggle = false,
   rootClassName,
   titlebarActions
 }: OverlayViewProps) {
@@ -343,6 +358,7 @@ export function OverlayView({
             closeLabel={closeLabel}
             edgeBadge={edgeBadge}
             hideClose={hideClose}
+            hideNavToggle={hideNavToggle}
             onClose={closeOverlay}
             titlebarActions={titlebarActions}
           />

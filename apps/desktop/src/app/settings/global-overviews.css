@@ -1,5 +1,13 @@
 /* Redesigned global settings pages (Figma 856:*). Every class here is rendered only by the redesign's
    SettingsOverview / SettingsCard / SettingsDisclosure (settings-card.tsx), so no root gate is needed. */
+/* Touch has no parked hover cursor. Allow the first tap to select a Settings
+   search result; keep keyboard-first pointer suppression for mouse/native lists. */
+@media (pointer: coarse) {
+  :root[data-hermes-desktop-host='browser'] [data-palette-page='settings'] [data-slot='command-list'] {
+    pointer-events: auto;
+  }
+}
+
 .global-settings-overview {
   --settings-section-gap: var(--portal-page-rhythm);
   display: grid;
@@ -642,8 +650,7 @@
 
 .gateway-mode-card:hover:not(:disabled) {
   background:
-    linear-gradient(var(--portal-surface-row-hover), var(--portal-surface-row-hover)),
-    var(--portal-settings-card);
+    linear-gradient(var(--portal-surface-row-hover), var(--portal-surface-row-hover)), var(--portal-settings-card);
 }
 
 .gateway-mode-card[aria-pressed='true']::after {
@@ -898,9 +905,7 @@
     [data-slot='empty-state'],
     [data-slot='error-state'],
     [data-settings-surface]
-  ):not(
-    :is(.global-settings-card, .global-settings-disclosure, [data-slot='billing-notice'], [data-slot='alert']) *
-  ) {
+  ):not(:is(.global-settings-card, .global-settings-disclosure, [data-slot='billing-notice'], [data-slot='alert']) *) {
   margin-inline: calc(-1 * var(--portal-settings-inset));
 }
 
@@ -987,7 +992,12 @@
   [data-page-surface]
   [data-slot='overlay-main']
   .global-settings-card
-  button[data-size='sm']:not([data-variant='link'], [data-variant='text'], [data-variant='textStrong'], [data-variant='ghost']) {
+  button[data-size='sm']:not(
+    [data-variant='link'],
+    [data-variant='text'],
+    [data-variant='textStrong'],
+    [data-variant='ghost']
+  ) {
   font-size: var(--portal-type-ui-size);
 }
 
@@ -1019,16 +1029,14 @@
   border-radius: var(--portal-radius-settings-link);
   /* Opaque over the panel's own fill, so the art's lighten blend reads the card, not a hole. */
   background:
-    linear-gradient(var(--portal-settings-link), var(--portal-settings-link)),
-    var(--portal-page-sidebar-background);
+    linear-gradient(var(--portal-settings-link), var(--portal-settings-link)), var(--portal-page-sidebar-background);
   box-shadow: var(--portal-shadow-settings-link);
 }
 
 :root[data-shell='portal'] [data-page-surface] .settings-agent-link:hover {
   background:
     linear-gradient(var(--portal-surface-row-hover), var(--portal-surface-row-hover)),
-    linear-gradient(var(--portal-settings-link), var(--portal-settings-link)),
-    var(--portal-page-sidebar-background);
+    linear-gradient(var(--portal-settings-link), var(--portal-settings-link)), var(--portal-page-sidebar-background);
 }
 
 :root[data-shell='portal'] [data-page-surface] .settings-agent-link::before {
@@ -1271,6 +1279,30 @@
   .settings-home-search-label,
   .settings-home-search-hint {
     display: none;
+  }
+
+  /* Reserve the chrome row instead of painting the title under the mobile buttons. */
+  :root[data-hermes-desktop-host='browser'] .settings-mobile-content {
+    padding-top: var(--portal-touch-target);
+  }
+
+  /* Browser Settings keeps a discoverable field on touch screens; native retains its compact launcher. */
+  :root[data-hermes-desktop-host='browser'] [data-slot='settings-home-heading'] .portal-page-header-actions {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :root[data-hermes-desktop-host='browser'] .settings-home-search {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    justify-content: flex-start;
+    padding-inline: 0.75rem;
+  }
+
+  :root[data-hermes-desktop-host='browser'] .settings-home-search-label {
+    display: block;
   }
 
   .settings-home-banner {

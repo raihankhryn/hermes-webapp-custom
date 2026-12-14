@@ -50,6 +50,19 @@ The custom browser sidebar places **New project** above **New chat** in both doc
 
 Focused browser-project, dialog and membership regression passed 67 tests. The compiled-WebApp E2E checks order, typography/background priority, a single project action and functioning name-only creation on desktop and mobile; the separate two-chat navigation journey remains covered. Publishing and production activation require their own release verification.
 
+## Mobile confirmation, Settings and chat bubbles
+
+- Short browser confirmation dialogs use content-sized mobile geometry rather than the generic full-screen form layout. Cancel/Delete remain together with44px targets, safe initial Cancel focus and unchanged deletion/error/pending behavior. Long titles remain scrollable. Native dialogs and ordinary forms keep their existing policy.
+- Browser Settings exposes one close X at desktop and mobile widths, including subpages, and returns to the previous conversation. Its compact floating sidebar toggle is omitted; the normal chat drawer and other overlay navigation remain available.
+- Mobile browser Settings retains a full-width labelled search launcher opening the existing settings-scoped palette. Coarse-pointer Settings results accept the first real touch tap; mouse/native keyboard-first guards remain intact. Heading content clears the close row.
+- On touch browser hosts, short user-message prose sizes independently of the three44px actions. The timeline hit strip stays inside its gutter rather than intercepting assistant actions. Rich Markdown/code and streaming Stop/Restore remain supported; desktop mouse and native geometry are preserved.
+
+- Browser user prompts scroll normally on desktop and mobile. Saved pin preferences do not re-enable sticky positioning or pin controls; native Electron pin behaviour is unchanged.
+
+Latest Settings/confirmation verification: 73 focused tests in nine files, 12 Settings browser/native cases, 20 chat/project confirmation cases, and both compiled-WebApp journeys passed. The compiled journeys verify desktop/mobile close return, no floating Settings toggle, first-touch search-result selection, and open/Cancel of real chat/project confirmations using disposable state. Final renderer build and official freshness check passed. Full monorepo typecheck is not claimed passed.
+
+Earlier local verification:100 focused tests across13 files passed, with existing localStorage/canvas test-environment warnings. The confirmation checker passed12 real-component dark/light/narrow/landscape/error/native/form cases. Settings passed9 search/filter/close-return/preservation browser cases, including an added heading/chrome non-overlap regression. The real Thread checker covered dark/light at320/390/428/844/1440px plus rich code, streaming, mouse and native cases. The compiled navigation journey exercises actual mobile bubble/action geometry, open/cancel delete confirmation, Settings search/filter and X return without deleting chats; name-only project creation remains covered separately. Lint has no errors; existing Settings floating-promise warnings remain. No backend, schema, provider or real-data operation is part of these presentation changes. Full monorepo typecheck is not claimed passed.
+
 ## Build from source
 
 Use the complete repository, not only `apps/desktop`. This revision declares Node 26 or newer in `package.json` and pins its tooling in `pm/lock.json`. Follow the repository's official activation/install workflow to obtain the correct pnpm version; do not substitute npm or an arbitrary pnpm version.

@@ -1769,7 +1769,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         }}
       >
         <DialogPrimitive.Title className="sr-only">{t.commandCenter.paletteTitle}</DialogPrimitive.Title>
-        <Command className="bg-transparent" loop shouldFilter={false}>
+        <Command className="bg-transparent" data-palette-page={page} loop shouldFilter={false}>
           <HighlightWatcher onValue={handleHighlight} />
           {activePage && (
             <button

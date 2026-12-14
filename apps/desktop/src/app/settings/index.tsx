@@ -39,6 +39,7 @@ import {
 } from '@/lib/icons'
 import { isEditableTarget } from '@/lib/keybinds/combo'
 import { typeToFocusChar } from '@/lib/keybinds/composer-focus-keys'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { cn } from '@/lib/utils'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
@@ -356,6 +357,7 @@ function ClassicCommandCenterTabRedirect({ simplified, view }: { simplified: boo
 
 export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statusItems }: SettingsPageProps) {
   const simplified = usePortalShell()
+  const browserHost = isBrowserHostedDesktop()
   const scopeProfile = useStore($settingsScopeProfile)
   const activeConnectionId = useStore($activeConnectionId)
   const { t, locale } = useI18n()
@@ -825,8 +827,10 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   return (
     <OverlayView
       closeLabel={t.settings.closeSettings}
+      contentClassName={browserHost ? 'settings-mobile-content' : undefined}
       edgeBadge={simplified ? undefined : <SettingsSearchPill />}
-      hideClose={simplified}
+      hideClose={simplified && !browserHost}
+      hideNavToggle={browserHost}
       onClose={onClose}
     >
       <OverlaySplitLayout>

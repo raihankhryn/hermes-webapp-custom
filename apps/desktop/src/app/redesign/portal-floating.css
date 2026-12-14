@@ -618,6 +618,50 @@
     scroll-margin-block: 1.5rem 6rem;
   }
 
+  /* Short browser confirmations are questions, not full-screen forms. Keep the
+     shared form/native policy above, including its scrollable body and safe focus. */
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-slot='dialog-content'][data-variant='confirmation'] {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: calc(100% - 2rem);
+    max-width: 26.25rem;
+    height: auto;
+    max-height: calc(100dvh / var(--browser-ui-scale, 1) - 2rem - var(--portal-safe-top) - var(--portal-safe-bottom));
+    --dialog-compact-translate: -50% -50%;
+    translate: var(--dialog-compact-translate);
+    border-width: 1px;
+    border-radius: var(--portal-radius-surface);
+    padding-block: 0;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-slot='dialog-content'][data-variant='confirmation'] > div {
+    display: grid;
+    flex: 0 1 auto;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-slot='dialog-content'][data-variant='confirmation'] [data-slot='dialog-description'] {
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-slot='dialog-content'][data-variant='confirmation'] [data-slot='dialog-footer'] {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  :root[data-shell='portal'][data-hermes-desktop-host='browser']
+    [data-slot='dialog-content'][data-variant='confirmation'] [data-slot='dialog-footer'] > button {
+    min-width: 5.5rem;
+    max-width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+
   /* Toasts span the window above the docked composer (or the floor), under the band. */
   :root[data-shell='portal'] .hermes-toast-region {
     right: calc(0.75rem + var(--portal-safe-end));

@@ -73,7 +73,7 @@ function renderTouchThread() {
 }
 
 beforeEach(() => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.hermesDesktopHost = 'electron'
   $touchPointer.set(true)
 })
 
@@ -86,6 +86,17 @@ afterEach(() => {
 })
 
 describe('touch user bubble clamp', () => {
+  it('shows a long browser prompt in full without a clamp or expand control', async () => {
+    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    renderTouchThread()
+    await screen.findByText(PROMPT)
+    const body = layOutPrompt(400)
+
+    expect(body.classList.contains('sticky-human-clamp')).toBe(false)
+    expect(body.dataset.clamped).toBeUndefined()
+    expect(screen.queryByRole('button', { name: 'Expand message' })).toBeNull()
+  })
+
   // A tablet has no hover and no tap-to-edit, and the bubble is sticky: an
   // unclamped long prompt pinned at the top of the transcript hid the reply.
   it('clamps a long prompt and lets an explicit toggle hold it open', async () => {

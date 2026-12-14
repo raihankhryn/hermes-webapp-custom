@@ -1,7 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
+
 import { expect, test } from '@playwright/test'
+
 import { DISCOVERY_SPLASHES_SEEN, seedUiPreferences } from '../ui-preferences-seed'
+
 import { composer, coreAppEnv, REPO_ROOT, send, webappLaunchLink, withWebapp } from './harness'
 
 test('custom WebApp keeps two chats in desktop tabs and mobile picker with an edge-aligned drawer', async () => {
@@ -25,16 +28,21 @@ test('custom WebApp keeps two chats in desktop tabs and mobile picker with an ed
       env,
       stdio: ['ignore', 'pipe', 'pipe']
     })
-    for (const stream of [gateway.stdout, gateway.stderr])
+    for (const stream of [gateway.stdout, gateway.stderr]) {
       stream.on('data', chunk => {
         gatewayLogs.push(String(chunk))
-        if (gatewayLogs.length > 30) gatewayLogs.shift()
+        if (gatewayLogs.length > 30) {
+          gatewayLogs.shift()
+        }
       })
+    }
     try {
       await expect
         .poll(
           () => {
-            if (gateway.exitCode !== null) return `exited:${gateway.exitCode}`
+            if (gateway.exitCode !== null) {
+              return `exited:${gateway.exitCode}`
+            }
             const probe = spawnSync(
               python,
               [
@@ -80,6 +88,13 @@ test('custom WebApp keeps two chats in desktop tabs and mobile picker with an ed
       await expect(page.getByText('Second isolated test reply.', { exact: true })).toBeVisible()
       await expect(page.locator('[data-titlebar-cluster] [data-slot="portal-agent-settings"]')).toHaveCount(0)
       await page.screenshot({ path: test.info().outputPath('desktop-two-chats.png') })
+      await sidebar.getByRole('button', { name: 'Settings', exact: true }).click()
+      const desktopClose = page.getByRole('button', { name: 'Close settings', exact: true })
+      await expect(desktopClose).toBeVisible()
+      await expect(page.locator('[data-slot="overlay-nav-toggle"]')).toHaveCount(0)
+      await page.screenshot({ path: test.info().outputPath('desktop-settings-close.png') })
+      await desktopClose.click()
+      await expect(page.getByText('Second isolated test reply.', { exact: true })).toBeVisible()
       await page.setViewportSize({ width: 390, height: 844 })
       const leading = page.locator('[data-slot="portal-chat-bar-leading"]')
       const profile = leading.locator('[data-slot="profile-switcher"]')
@@ -129,12 +144,94 @@ test('custom WebApp keeps two chats in desktop tabs and mobile picker with an ed
       await expect(page.getByText('Second isolated test reply.', { exact: true })).toBeVisible()
       await expect(page.locator('[data-titlebar-cluster] [data-slot="portal-agent-settings"]')).toHaveCount(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      const promptBubble = page.locator('.composer-human-message').filter({ hasText: 'U902-second' }).last()
+      const bubbleWidths = await promptBubble.evaluate(bubble => {
+        const style = getComputedStyle(bubble)
+        const textRects: DOMRect[] = []
+        const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+          if (!walker.currentNode.textContent?.trim()) continue
+          const range = document.createRange()
+          range.selectNodeContents(walker.currentNode)
+          textRects.push(...range.getClientRects())
+        }
+        const textWidth = Math.max(...textRects.map(r => r.right)) - Math.min(...textRects.map(r => r.left))
+        const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+        const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
+        return {
+          prose: bubble.getBoundingClientRect().width,
+          content: textWidth + padding + border,
+          actions: bubble.closest('[data-slot="aui_user-bubble-actions"]')!.getBoundingClientRect().width
+        }
+      })
+      // A longer prompt may legitimately equal its action wrapper. The regression
+      // is extra paint width beyond its text and padding, not that equality.
+      expect(Math.abs(bubbleWidths.prose - bubbleWidths.content)).toBeLessThanOrEqual(2)
+      expect(bubbleWidths.prose).toBeLessThanOrEqual(bubbleWidths.actions + 2)
+      const assistantActions = page.locator('[data-slot="aui_msg-actions"] button:visible')
+      await expect(assistantActions.first()).toBeVisible()
+      for (const action of await assistantActions.all()) {
+        await action.click({ trial: true })
+      }
+      await page.getByRole('button', { name: 'Show chats', exact: true }).click()
+      const deleteRow = sidebar.locator('.portal-session-item').filter({ hasText: 'U902-second' })
+      await deleteRow.hover()
+      await deleteRow.getByRole('button', { name: /^Chat actions:/ }).click()
+      await page.getByRole('menuitem', { name: /^Delete/ }).click()
+      const confirmation = page.getByRole('dialog', { name: 'Delete chat?', exact: true })
+      await expect(confirmation).toBeVisible()
+      const dialogBox = await confirmation.boundingBox()
+      expect(dialogBox!.height).toBeLessThan(400)
+      expect(dialogBox!.x).toBeGreaterThanOrEqual(15)
+      expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(305)
+      const cancel = confirmation.getByRole('button', { name: 'Cancel', exact: true })
+      const remove = confirmation.getByRole('button', { name: 'Delete', exact: true })
+      await expect(cancel).toBeFocused()
+      const cancelBox = await cancel.boundingBox()
+      const removeBox = await remove.boundingBox()
+      expect(Math.abs(cancelBox!.y - removeBox!.y)).toBeLessThanOrEqual(1)
+      expect(cancelBox!.height).toBeGreaterThanOrEqual(44)
+      expect(removeBox!.height).toBeGreaterThanOrEqual(44)
+      await page.screenshot({ path: test.info().outputPath('mobile-compact-delete-confirmation.png') })
+      await page.keyboard.press('Enter')
+      await expect(confirmation).toHaveCount(0)
+      if (!(await sidebar.isVisible())) {
+        await page.getByRole('button', { name: 'Show chats', exact: true }).click()
+      }
+      await expect(deleteRow).toBeVisible()
+      await expect(sidebar.locator('.portal-session-row').filter({ hasText: 'U901-first' })).toBeVisible()
+      await sidebar.getByRole('button', { name: 'Settings', exact: true }).click()
+      const settingsSearch = page.getByRole('button', { name: 'Search settings', exact: true })
+      const settingsClose = page.getByRole('button', { name: 'Close settings', exact: true })
+      await expect(settingsSearch).toBeVisible()
+      await expect(settingsClose).toBeVisible()
+      await expect(page.locator('[data-slot="overlay-nav-toggle"]')).toHaveCount(0)
+      const searchBox = await settingsSearch.boundingBox()
+      expect(searchBox!.width).toBeGreaterThanOrEqual(200)
+      expect(searchBox!.height).toBeGreaterThanOrEqual(44)
+      const titleBox = await page.getByRole('heading', { name: 'Settings', exact: true }).boundingBox()
+      const closeBox = await settingsClose.boundingBox()
+      expect(titleBox!.y).toBeGreaterThanOrEqual(closeBox!.y + closeBox!.height + 8)
+      await page.screenshot({ path: test.info().outputPath('mobile-settings-search-close.png') })
+      await settingsSearch.click()
+      await page.getByRole('combobox').fill('keyboard')
+      await expect(page.getByRole('option', { name: /Keyboard Shortcuts/ }).first()).toBeVisible()
+      await page
+        .getByRole('option', { name: /Keyboard Shortcuts/ })
+        .first()
+        .tap()
+      await expect(page.getByRole('heading', { name: 'Keyboard Shortcuts', exact: true })).toBeVisible()
+      await settingsClose.click()
+      await expect(settingsClose).toHaveCount(0)
+      await expect(page.getByText('Second isolated test reply.', { exact: true })).toBeVisible()
     } finally {
       await context.close()
       if (gateway.exitCode === null) {
         gateway.kill('SIGTERM')
         await once(gateway, 'exit', { signal: AbortSignal.timeout(10_000) }).catch(() => {
-          if (gateway.exitCode === null) gateway.kill('SIGKILL')
+          if (gateway.exitCode === null) {
+            gateway.kill('SIGKILL')
+          }
         })
       }
     }

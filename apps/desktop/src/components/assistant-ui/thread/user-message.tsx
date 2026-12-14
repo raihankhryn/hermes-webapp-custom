@@ -27,6 +27,7 @@ import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { StopFilled } from '@/lib/icons'
 import { LruCache } from '@/lib/lru-cache'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { $touchPointer, isTouchInteraction } from '@/lib/touch-interaction'
 import { cn } from '@/lib/utils'
 import { $gateway } from '@/store/gateway'
@@ -431,7 +432,7 @@ function usePromptPinOffered(): boolean {
   const compact = useStore($widthClass) === 'compact'
   const pinned = usePromptPinActive()
 
-  return portal && (compact || !pinned)
+  return !isBrowserHostedDesktop() && portal && (compact || !pinned)
 }
 
 /** Pins or unpins every prompt (store/prompt-pin.ts). The name stays put and

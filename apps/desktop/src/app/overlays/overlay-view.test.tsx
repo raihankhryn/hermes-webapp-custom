@@ -21,6 +21,22 @@ const withNativeControls = (nativeOverlayWidth: number) =>
     windowButtonPosition: null
   } as HermesConnection)
 
+it('can omit the floating nav toggle for a page without changing other overlays', () => {
+  $shellChoice.set(true)
+  const close = vi.fn()
+  const { container, rerender } = render(<OverlayView onClose={close}>Page</OverlayView>)
+  expect(container.querySelectorAll('[data-slot="overlay-nav-toggle"]')).toHaveLength(1)
+
+  rerender(
+    <OverlayView hideNavToggle onClose={close}>
+      Page
+    </OverlayView>
+  )
+  expect(container.querySelector('[data-slot="overlay-nav-toggle"]')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(close).toHaveBeenCalledOnce()
+})
+
 it('keeps full-page destinations open on background clicks and closes explicitly', () => {
   $shellChoice.set(true)
   const close = vi.fn()

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { computed } from 'nanostores'
 
 import { type Codec, persistentAtom } from '@/lib/persisted'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 
 import { $portalShell } from './shell-variant'
 
@@ -15,13 +16,16 @@ const pinnedCodec: Codec<boolean> = { decode: raw => raw !== 'false', encode: va
  *  app's prompts pinned, and not per Hermes profile. */
 export const $promptPinned = persistentAtom('hermes.desktop.promptPinned', true, pinnedCodec)
 
-/** What the transcript obeys. The button lives in the redesigned shell, so the classic shell keeps
- *  its pinned prompt whatever was chosen there. Unpinned, the prompt is not sticky, its clamp lifts
- *  and the sticky-prompt clip does not run (thread/user-message.tsx, thread/use-sticky-prompt-clip.ts). */
+/** Native pin preference. Browser presentation opts out in usePromptPinActive so host bootstrap
+ * and fixture host changes do not become an untracked dependency of this computed store. */
 export const $promptPinActive = computed([$promptPinned, $portalShell], (pinned, portal) => pinned || !portal)
 
+/** Browser prompts always scroll with their turn, even with a previously saved pin. The same
+ * resolved value disables sticky positioning, prompt clamping and the scroll clip together. */
 export function usePromptPinActive(): boolean {
-  return useStore($promptPinActive)
+  const pinned = useStore($promptPinActive)
+
+  return !isBrowserHostedDesktop() && pinned
 }
 
 export function togglePromptPinned(): void {

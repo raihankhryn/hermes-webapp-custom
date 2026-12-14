@@ -21,6 +21,24 @@
   background-color: var(--browser-user-bubble-fill, var(--portal-surface-selected));
 }
 
+/* Touch controls need their full 44px targets, but their intrinsic row width
+   must not stretch a short prompt's paint. Keep the shared action wrapper and
+   the reserved Stop/Restore slot intact; size only its selectable prose. */
+@media (hover: none), (pointer: coarse) {
+  :root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  /* The desktop rail's invisible 48px hit strip overlaps Copy/More on
+     phones. Keep its existing bars and keyboard navigation in the gutter,
+     outside the bubble/action column, rather than hiding those controls. */
+  :root[data-hermes-desktop-host='browser'][data-shell='portal'] .thread-timeline-ticks {
+    width: 1.25rem;
+  }
+}
+
 /* Keep the existing corner pin clear without moving message actions. */
 :root[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message:has(~ [data-slot='aui_user-prompt-pin']) {
   padding-inline-end: 2rem;

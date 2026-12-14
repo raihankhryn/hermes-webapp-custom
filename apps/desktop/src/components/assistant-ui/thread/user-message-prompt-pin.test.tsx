@@ -103,7 +103,7 @@ const pinButton = () => screen.queryByRole('button', { name: 'Pin prompts' })
 const expandButton = () => screen.queryByRole('button', { name: 'Expand message' })
 
 beforeEach(() => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.hermesDesktopHost = 'electron'
   $shellChoice.set(true)
   $widthClass.set('compact')
   $touchPointer.set(true)
@@ -121,6 +121,33 @@ afterEach(() => {
 })
 
 describe('the prompt pin', () => {
+  it.each([
+    ['compact', true, true],
+    ['wide', false, true],
+    ['compact', true, false],
+    ['wide', false, false]
+  ] as const)('keeps browser prompts in normal flow at %s width, touch=%s, redesign=%s', async (width, touch, portal) => {
+    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    $widthClass.set(width)
+    $touchPointer.set(touch)
+    $shellChoice.set(portal)
+    $promptPinned.set(true)
+    const root = await renderThread()
+    const body = layOutPrompt(68)
+
+    expect(root().classList.contains('sticky')).toBe(false)
+    expect(root().hasAttribute('data-prompt-unpinned')).toBe(true)
+    expect(body.classList.contains('sticky-human-clamp')).toBe(false)
+    expect(body.dataset.clamped).toBeUndefined()
+    expect(pinButton()).toBeNull()
+    expect(expandButton()).toBeNull()
+    // A stored preference from an older browser must not reactivate this removed feature.
+    act(() => { $promptPinned.set(false) })
+    act(() => { $promptPinned.set(true) })
+    expect(root().classList.contains('sticky')).toBe(false)
+    expect(pinButton()).toBeNull()
+  })
+
   it('unpins every prompt from a compact prompt and pins them back without a new measurement', async () => {
     expect($portalShell.get()).toBe(true)
     const root = await renderThread()
